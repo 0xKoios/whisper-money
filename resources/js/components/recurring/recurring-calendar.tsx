@@ -13,7 +13,7 @@ function dotColor(entry: RecurringEntry): string {
         return 'bg-warning';
     }
 
-    return entry.amount > 0 ? 'bg-success' : 'bg-current';
+    return entry.amount > 0 ? 'bg-success' : 'bg-destructive';
 }
 
 /**
