@@ -12,7 +12,6 @@ use App\Models\RecurringOccurrence;
 use App\Models\RecurringTransaction;
 use App\Models\Transaction;
 use App\Models\User;
-use App\Services\Recurring\RecurringRecorder;
 use Illuminate\Console\Scheduling\Event as ScheduledEvent;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\DB;
@@ -175,7 +174,7 @@ it('pauses when the account can no longer take transactions', function (Closure 
     ($this->record)();
 
     expect($netflix->refresh())
-        ->pause_reason->toBe(RecurringRecorder::ACCOUNT_UNAVAILABLE)
+        ->pause_reason->toBe('account_unavailable')
         ->paused_at->not->toBeNull()
         ->next_period->toBe(0)
         ->and(Transaction::query()->count())->toBe(0);

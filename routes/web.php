@@ -59,6 +59,9 @@ use App\Http\Controllers\OpenBanking\InteractiveBrokersController;
 use App\Http\Controllers\OpenBanking\KrakenController;
 use App\Http\Controllers\OpenBanking\WiseController;
 use App\Http\Controllers\RealEstateDetailController;
+use App\Http\Controllers\Recurring\RecurringOccurrenceController;
+use App\Http\Controllers\Recurring\RecurringPauseController;
+use App\Http\Controllers\Recurring\RecurringTransactionController;
 use App\Http\Controllers\ReEvaluateTransactionRulesController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SavingsGoalController;
@@ -410,6 +413,18 @@ Route::middleware(['auth', 'verified', 'onboarded', 'subscribed'])->group(functi
     Route::post('forecast/recurring-charges/views', [ForecastRecurringViewController::class, 'store'])
         ->middleware('block-shared')
         ->name('forecast.recurring-charges.views.store');
+
+    // What the user set up to repeat: the calendar beside the transactions.
+    Route::get('recurring-transactions', [RecurringTransactionController::class, 'index'])->name('recurring-transactions.index');
+    Route::middleware('block-shared')->group(function () {
+        Route::post('recurring-transactions', [RecurringTransactionController::class, 'store'])->name('recurring-transactions.store');
+        Route::patch('recurring-transactions/{recurringTransaction}', [RecurringTransactionController::class, 'update'])->name('recurring-transactions.update');
+        Route::delete('recurring-transactions/{recurringTransaction}', [RecurringTransactionController::class, 'destroy'])->name('recurring-transactions.destroy');
+        Route::post('recurring-transactions/{recurringTransaction}/pause', [RecurringPauseController::class, 'store'])->name('recurring-transactions.pause');
+        Route::delete('recurring-transactions/{recurringTransaction}/pause', [RecurringPauseController::class, 'destroy'])->name('recurring-transactions.resume');
+        Route::post('recurring-occurrences/{occurrence}/confirm', [RecurringOccurrenceController::class, 'confirm'])->name('recurring-occurrences.confirm');
+        Route::post('recurring-occurrences/{occurrence}/skip', [RecurringOccurrenceController::class, 'skip'])->name('recurring-occurrences.skip');
+    });
 
     Route::get('accounts', [AccountController::class, 'index'])->name('accounts.list');
     Route::patch('accounts/reorder', [AccountController::class, 'reorder'])->name('accounts.reorder');

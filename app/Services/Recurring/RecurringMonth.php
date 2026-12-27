@@ -53,6 +53,14 @@ class RecurringMonth
     }
 
     /**
+     * How many dates wait for the user to give their amount.
+     */
+    public function waitingCount(User $user): int
+    {
+        return $this->occurrencesOf($user)->where('status', RecurringOccurrenceStatus::Waiting)->count();
+    }
+
+    /**
      * The series still running or paused; one that is over has nothing left
      * to manage.
      *

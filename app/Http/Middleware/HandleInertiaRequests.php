@@ -15,6 +15,7 @@ use App\Services\Ai\AiImportMappingGate;
 use App\Services\CurrencyOptions;
 use App\Services\FormatLocaleOptions;
 use App\Services\Notifications\NotificationFeed;
+use App\Services\Recurring\RecurringMonth;
 use App\Services\Subscriptions\SecondOfferDiscount;
 use App\Services\Subscriptions\TrialEndingBanner;
 use App\Services\UserCollectionVersions;
@@ -139,6 +140,12 @@ class HandleInertiaRequests extends Middleware
             'notifications' => fn (): ?array => $this->notificationsFor($user),
             'achievements' => fn (): ?array => $this->achievementsFor($request, $user),
             'challenges' => fn (): ?array => $this->challengesFor($request, $user),
+            // Kept by the client like the button below: it changes when a payment
+            // falls due, which is checked hourly, or when the user answers one,
+            // and then the page asks for it by name.
+            'recurringWaitingCount' => Inertia::once(fn (): int => $user === null ? 0 : app(RecurringMonth::class)->waitingCount($user))
+                ->as('recurringWaitingCount:'.($user->id ?? 'guest'))
+                ->until(now()->addHour()),
             ...$this->userCollectionProps($user),
             // Resolved once and kept by the client for an hour, so the aggregate
             // runs on a full page load rather than on every visit. Keyed by the

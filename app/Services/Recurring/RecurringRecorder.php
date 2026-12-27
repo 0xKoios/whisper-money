@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Event;
  */
 class RecurringRecorder
 {
-    public const ACCOUNT_UNAVAILABLE = 'account_unavailable';
+    private const ACCOUNT_UNAVAILABLE = 'account_unavailable';
 
     public function __construct(private TransactionWriter $writer) {}
 

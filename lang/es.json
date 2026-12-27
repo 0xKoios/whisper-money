@@ -5018,5 +5018,8 @@
     "Offline · data from :time": "Sin conexión · datos de :time",
     "Offline · data from a moment ago": "Sin conexión · datos de hace un momento",
     "Updating · data from :time": "Actualizando · datos de :time",
-    "Offline: changes can't be saved": "Sin conexión: no se pueden guardar cambios"
+    "Offline: changes can't be saved": "Sin conexión: no se pueden guardar cambios",
+    "This account no longer takes new transactions.": "Esta cuenta ya no admite transacciones nuevas.",
+    "This one was already answered.": "Esta ya estaba respondida.",
+    "Choose today or a later date.": "Elige hoy o una fecha posterior."
 }

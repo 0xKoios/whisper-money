@@ -3736,5 +3736,8 @@
     "Offline · data from :time": "Hors connexion · données : :time",
     "Offline · data from a moment ago": "Hors connexion · données : il y a un instant",
     "Updating · data from :time": "Mise à jour · données : :time",
-    "Offline: changes can't be saved": "Hors connexion : impossible d'enregistrer les modifications"
+    "Offline: changes can't be saved": "Hors connexion : impossible d'enregistrer les modifications",
+    "This account no longer takes new transactions.": "Ce compte n’accepte plus de nouvelles transactions.",
+    "This one was already answered.": "Celle-ci a déjà reçu une réponse.",
+    "Choose today or a later date.": "Choisissez aujourd’hui ou une date ultérieure."
 }
