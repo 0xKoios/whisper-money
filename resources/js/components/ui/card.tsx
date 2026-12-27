@@ -2,7 +2,6 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
-import { GlowingEffect } from "@/components/ui/glowing-effect"
 
 /**
  * A bordered surface that groups content (docs/design-system.md, "Cards").
@@ -12,8 +11,7 @@ import { GlowingEffect } from "@/components/ui/glowing-effect"
  * - `sm`: a card inside a drawer, dialog or step, or a small card in a row
  *   or grid (16px).
  * - `flush`: no padding and no gap, for a list or grid whose rows carry
- *   their own padding. Put `divide-y` on a child, not on the card (the
- *   card's first children are its hover glow), and give that child
+ *   their own padding. Put `divide-y` on a child, and give that child
  *   `overflow-hidden rounded-[inherit]` when its rows have a hover fill.
  */
 const cardVariants = cva(
@@ -48,13 +46,6 @@ function Card({
             className={cn(cardVariants({ size }), className)}
             {...props}
         >
-            <GlowingEffect
-                spread={40}
-                glow={true}
-                disabled={false}
-                proximity={64}
-                inactiveZone={0.01}
-            />
             {children}
         </div>
     )

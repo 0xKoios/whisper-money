@@ -153,7 +153,7 @@ One base radius, `--radius: 0.625rem`, from which the theme derives
 There are no shadow tokens. Current usage, to keep consistent:
 
 - `shadow-xs`: outline buttons, inputs, selects (from the primitives).
-- `Card` has no shadow: a border, plus the `GlowingEffect` it renders on hover.
+- `Card` has no shadow: only a border.
 - `shadow-sm`: small raised elements (toggles, chips) in a few feature components.
 - `shadow-md`/`shadow-lg`: popovers, dropdowns, dialogs and sheets (from the
   primitives).
@@ -241,8 +241,7 @@ options (radio or checkbox tiles), tinted notices (`bg-muted`, `bg-warning/10`,
 `Progress`, `Skeleton` (loading placeholders, see [Skeletons](#skeletons)),
 `Spinner` (an action in flight), `Kbd`/`KbdGroup` (keyboard shortcuts),
 `AiSparkleIcon` (marks AI features), `Avatar`, `AnimatedCollapse` (show/hide
-with a height animation), `GlowingEffect` (the hover glow `Card` already
-renders; don't add it again).
+with a height animation).
 
 ### Overlays
 

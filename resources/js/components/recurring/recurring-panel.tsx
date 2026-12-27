@@ -10,6 +10,7 @@ import {
 } from '@/components/recurring/recurring-entry-list';
 import { AmountDisplay } from '@/components/ui/amount-display';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import {
     EmptyState,
     EmptyStateContent,
@@ -185,11 +186,7 @@ export function RecurringPanel({
     };
 
     return (
-        // Not a Card: its hover glow would set this apart from the list beside it.
-        <div
-            className="flex flex-col rounded-xl border bg-card text-card-foreground"
-            data-test="recurring-panel"
-        >
+        <Card size="flush" data-test="recurring-panel">
             <div className="flex items-center gap-1 border-b py-2 pr-2 pl-4">
                 <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">
                     {formatMonthYear(toLocalDate(`${month}-01`), locale)}
@@ -299,6 +296,6 @@ export function RecurringPanel({
                     {__('Add recurring')}
                 </Button>
             </div>
-        </div>
+        </Card>
     );
 }

@@ -788,7 +788,7 @@ export function TransactionAnalysisDrawer({
 }
 
 /**
- * Wraps a widget in the same glowing-edge card the dashboard uses, so the
+ * Wraps a widget in the same card the dashboard uses, so the
  * drawer reads as a set of distinct panels rather than one long scroll.
  */
 function Panel({
