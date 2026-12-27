@@ -164,11 +164,14 @@ export function RecurringPanel({
     recurring,
     onAdd,
     onHide,
+    focusOnShow,
     ...actions
 }: {
     recurring: RecurringTransactionsState;
     onAdd: () => void;
     onHide: () => void;
+    /** Moves the keyboard here, when it was the user who showed the panel. */
+    focusOnShow?: boolean;
 } & RecurringSeriesActions) {
     const { month, today, setMonth, data, status, reload } = recurring;
     const locale = useLocale();
@@ -200,7 +203,7 @@ export function RecurringPanel({
                 <Button
                     size="icon"
                     variant="ghost"
-                    className="size-8"
+                    className="size-8 max-md:size-11"
                     aria-label={__('Previous month')}
                     onClick={() => goTo(shiftMonth(month, -1))}
                 >
@@ -209,7 +212,7 @@ export function RecurringPanel({
                 <Button
                     size="icon"
                     variant="ghost"
-                    className="size-8"
+                    className="size-8 max-md:size-11"
                     aria-label={__('Next month')}
                     onClick={() => goTo(shiftMonth(month, 1))}
                 >
@@ -218,8 +221,9 @@ export function RecurringPanel({
                 <Button
                     size="icon"
                     variant="ghost"
-                    className="size-8"
+                    className="size-8 max-md:size-11"
                     aria-label={__('Hide calendar')}
+                    autoFocus={focusOnShow}
                     onClick={onHide}
                 >
                     <PanelRightClose className="size-4" />

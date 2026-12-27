@@ -2,7 +2,7 @@ import { recurringSeries } from '@/lib/recurring.fixture';
 import { heldUseHttp, type SentRequest } from '@/lib/use-http-requests.fixture';
 import { type Account } from '@/types/account';
 import { type RecurringSeries } from '@/types/recurring';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { toast } from 'sonner';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RecurringFormDialog } from './recurring-form-dialog';
@@ -45,12 +45,12 @@ const accounts = [
 const onClose = vi.fn();
 const onSaved = vi.fn();
 
-function openForm(series: RecurringSeries | null = null) {
+function openForm(series: RecurringSeries | null = null, from = accounts) {
     render(
         <RecurringFormDialog
             open
             onClose={onClose}
-            accounts={accounts}
+            accounts={from}
             categories={[]}
             series={series}
             onSaved={onSaved}
@@ -235,5 +235,16 @@ describe('RecurringFormDialog', () => {
         expect(toast.error).toHaveBeenCalledWith('Could not save. Try again.');
         expect(screen.getByLabelText('Name')).toHaveValue('Netflix');
         expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('says why there is no account to choose', () => {
+        const reason = 'You need an account that is not connected to a bank.';
+
+        openForm(null, [account({ banking_connection_id: 'x' })]);
+        expect(screen.getByText(reason)).toBeInTheDocument();
+        cleanup();
+
+        openForm();
+        expect(screen.queryByText(reason)).toBeNull();
     });
 });

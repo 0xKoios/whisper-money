@@ -27,7 +27,7 @@ afterEach(() => {
 describe('useRecurringPanelVisibility', () => {
     it('shows the panel where there is room for it', () => {
         expect(isVisible()).toBe(true);
-        expect(window.matchMedia).toHaveBeenCalledWith('(min-width: 1024px)');
+        expect(window.matchMedia).toHaveBeenCalledWith('(min-width: 1280px)');
 
         screenIsWide(false);
         expect(isVisible()).toBe(false);

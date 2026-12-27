@@ -5,6 +5,7 @@ import {
 import { AmountInput } from '@/components/ui/amount-input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useLocale } from '@/hooks/use-locale';
 import { PHONE_INSET } from '@/lib/compact-list-style';
 import { orSayItFailed } from '@/lib/recurring-requests';
@@ -13,8 +14,12 @@ import { type RecurringEntry } from '@/types/recurring';
 import { formatDateMedium } from '@/utils/date';
 import { __ } from '@/utils/i18n';
 import { useHttp } from '@inertiajs/react';
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import { toast } from 'sonner';
+
+/** As the card draws them on a desktop, borders included. */
+const HEADING_HEIGHT = 42;
+const ROW_HEIGHT = 63;
 
 function WaitingRow({
     entry,
@@ -33,10 +38,15 @@ function WaitingRow({
     // Once answered it is on its way out of the list.
     const isBusy = processing || wasSuccessful;
 
-    const answer = (url: string) =>
+    const dueOn = formatDateMedium(entry.dueOn, locale);
+
+    const answer = (url: string, done: string) =>
         void orSayItFailed(
             post(url, {
-                onSuccess: onAnswered,
+                onSuccess: () => {
+                    toast.success(done);
+                    onAnswered();
+                },
                 // Answered in another tab, or its account is gone: what is
                 // listed here is out of date.
                 onError: (errors: Record<string, string>) => {
@@ -47,20 +57,21 @@ function WaitingRow({
         );
 
     return (
-        <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <div className="flex min-w-0 flex-col gap-0.5 text-sm">
+        <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 @lg:flex-nowrap">
+            <div className="flex min-w-0 flex-col gap-0.5 text-sm @lg:flex-1">
                 <span className="truncate font-medium">{entry.name}</span>
-                <span className="text-xs text-muted-foreground">
-                    {__('Due :date', {
-                        date: formatDateMedium(entry.dueOn, locale),
-                    })}
+                <span className="text-xs text-foreground/70">
+                    {__('Due :date', { date: dueOn })}
                 </span>
             </div>
             <form
-                className="flex flex-wrap items-center gap-2"
+                className="flex flex-wrap items-center gap-2 @lg:shrink-0"
                 onSubmit={(event) => {
                     event.preventDefault();
-                    answer(confirm.url(occurrenceId));
+                    answer(
+                        confirm.url(occurrenceId),
+                        __('Recorded :name', { name: entry.name }),
+                    );
                 }}
             >
                 <Label htmlFor={amountId} className="sr-only">
@@ -80,6 +91,7 @@ function WaitingRow({
                 <Button
                     type="submit"
                     size="sm"
+                    className="max-md:h-11"
                     disabled={isBusy || data.amount <= 0}
                 >
                     {__('Confirm')}
@@ -88,13 +100,32 @@ function WaitingRow({
                     type="button"
                     size="sm"
                     variant="ghost"
+                    className="max-md:h-11"
                     disabled={isBusy}
-                    onClick={() => answer(skip.url(occurrenceId))}
+                    onClick={() =>
+                        answer(
+                            skip.url(occurrenceId),
+                            __('Skipped :name, due :date', {
+                                name: entry.name,
+                                date: dueOn,
+                            }),
+                        )
+                    }
                 >
                     {__('Skip this one')}
                 </Button>
             </form>
         </li>
+    );
+}
+
+/** Holds the card's place until what waits is known. */
+export function RecurringWaitingSkeleton({ count }: { count: number }) {
+    return (
+        <Skeleton
+            className={cn('rounded-xl', PHONE_INSET)}
+            style={{ height: HEADING_HEIGHT + count * ROW_HEIGHT }}
+        />
     );
 }
 
@@ -109,6 +140,8 @@ export function RecurringWaitingCard({
     waiting: RecurringEntry[];
     onAnswered: () => void;
 }) {
+    const heading = useRef<HTMLHeadingElement>(null);
+
     if (waiting.length === 0) {
         return null;
     }
@@ -116,16 +149,20 @@ export function RecurringWaitingCard({
     return (
         <section
             className={cn(
-                'overflow-hidden rounded-xl border border-warning/50 bg-warning/10',
+                '@container overflow-hidden rounded-xl border border-warning/50 bg-warning/10',
                 PHONE_INSET,
             )}
             data-test="recurring-waiting"
         >
-            <h2 className="flex flex-wrap items-baseline gap-x-2 border-b border-warning/30 px-4 py-2.5 text-sm">
+            <h2
+                ref={heading}
+                tabIndex={-1}
+                className="flex flex-wrap items-baseline gap-x-2 border-b border-warning/30 px-4 py-2.5 text-sm outline-none"
+            >
                 <span className="font-semibold">
                     {__(':count waiting for you', { count: waiting.length })}
                 </span>
-                <span className="text-muted-foreground">
+                <span className="text-foreground/70">
                     {__('Not counted in your balance or spending yet')}
                 </span>
             </h2>
@@ -137,7 +174,12 @@ export function RecurringWaitingCard({
                                 key={entry.id}
                                 entry={entry}
                                 occurrenceId={entry.id}
-                                onAnswered={onAnswered}
+                                onAnswered={() => {
+                                    // The answered row goes away with the
+                                    // button the keyboard was on.
+                                    heading.current?.focus();
+                                    onAnswered();
+                                }}
                             />
                         ),
                 )}

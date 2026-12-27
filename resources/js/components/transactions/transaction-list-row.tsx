@@ -122,6 +122,7 @@ export function TransactionListRow({
             <SelectionCircle
                 category={category}
                 selected={selected}
+                isPicking={selectionActive}
                 isCategorizing={isCategorizing}
                 label={__('Select :description', {
                     description: transaction.description,
@@ -315,12 +316,15 @@ function CategoryName({
 function SelectionCircle({
     category,
     selected,
+    isPicking,
     isCategorizing,
     label,
     onClick,
 }: {
     category: Category | null;
     selected: boolean;
+    /** Rows are being picked: an empty circle to tick, not the category. */
+    isPicking: boolean;
     isCategorizing?: boolean;
     label: string;
     /** Without it the circle only shows the category: a picture, not a button. */
@@ -333,6 +337,7 @@ function SelectionCircle({
         <CircleFace
             category={category}
             selected={selected}
+            isPicking={isPicking}
             isCategorizing={isCategorizing}
             circle={circle}
         />
@@ -370,11 +375,14 @@ function SelectionCircle({
 function CircleFace({
     category,
     selected,
+    isPicking,
     isCategorizing,
     circle,
 }: {
     category: Category | null;
     selected: boolean;
+    /** Rows are being picked: an empty circle to tick, not the category. */
+    isPicking: boolean;
     isCategorizing?: boolean;
     circle: string;
 }) {
@@ -387,6 +395,14 @@ function CircleFace({
         >
             <Check className="size-[18px]" strokeWidth={3} />
         </span>
+    ) : isPicking ? (
+        <span
+            className={cn(
+                circle,
+                'block border-2 border-muted-foreground/40 bg-background',
+            )}
+            data-testid="transaction-row-empty-circle"
+        />
     ) : isCategorizing ? (
         <span className={cn(circle, 'block animate-pulse bg-muted')} />
     ) : category ? (

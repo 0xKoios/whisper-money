@@ -11,7 +11,7 @@ vi.mock('@inertiajs/react', () => ({
     useHttp: (initial: Record<string, unknown>) => heldUseHttp(sent)(initial),
 }));
 vi.mock('@/hooks/use-locale', () => ({ useLocale: () => 'en-GB' }));
-vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
+vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 const december = recurringEntry({
     id: 'dec',
@@ -85,6 +85,7 @@ describe('RecurringWaitingCard', () => {
 
         await sent[0].succeed();
         expect(onAnswered).toHaveBeenCalledOnce();
+        expect(toast.success).toHaveBeenCalledWith('Recorded ChatGPT');
         // Until the list comes back without it, a second click does nothing.
         expect(row(0).getByRole('button', { name: 'Confirm' })).toBeDisabled();
     });
@@ -101,6 +102,10 @@ describe('RecurringWaitingCard', () => {
         expect(sent[0].url).toBe('/recurring-occurrences/dec/skip');
         await sent[0].succeed();
         expect(onAnswered).toHaveBeenCalledOnce();
+        expect(toast.success).toHaveBeenCalledWith(
+            'Skipped ChatGPT, due 12 Dec 2026',
+        );
+        expect(screen.getByRole('heading')).toHaveFocus();
     });
 
     it.each(['', '0'])('cannot confirm "%s"', (value) => {

@@ -155,10 +155,13 @@ function EndsFields({ data, errors, setField }: FieldsProps) {
             <RadioGroup
                 value={data.ends}
                 onValueChange={(value) => setField('ends', value)}
-                className="gap-2"
+                className="gap-2 max-md:gap-0"
             >
                 {options.map(({ value, label }) => (
-                    <div key={value} className="flex items-center gap-2">
+                    <div
+                        key={value}
+                        className="flex items-center gap-2 max-md:min-h-11"
+                    >
                         <RadioGroupItem
                             value={value}
                             id={`recurring-ends-${value}`}
@@ -266,7 +269,7 @@ function ScheduleFields({
         series !== null && series.nextDueOn < today ? series.nextDueOn : today;
 
     return (
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2">
             <Field
                 label={__('Repeats')}
                 htmlFor="recurring-frequency"
@@ -485,6 +488,11 @@ function RecurringForm({
                 accounts={usable}
                 categories={categories}
             />
+            {usable.length === 0 && (
+                <p className="text-sm text-muted-foreground">
+                    {__('You need an account that is not connected to a bank.')}
+                </p>
+            )}
             <ScheduleFields {...fields} series={series} />
             <EndsFields {...fields} />
             <Field

@@ -6,7 +6,10 @@ import { RecurringDeleteDialog } from '@/components/recurring/recurring-delete-d
 import { RecurringFormDialog } from '@/components/recurring/recurring-form-dialog';
 import { RecurringMark } from '@/components/recurring/recurring-mark';
 import { RecurringPanel } from '@/components/recurring/recurring-panel';
-import { RecurringWaitingCard } from '@/components/recurring/recurring-waiting-card';
+import {
+    RecurringWaitingCard,
+    RecurringWaitingSkeleton,
+} from '@/components/recurring/recurring-waiting-card';
 import { Button } from '@/components/ui/button';
 import { useRecurringPanelVisibility } from '@/hooks/use-recurring-panel-visibility';
 import { useRecurringTransactions } from '@/hooks/use-recurring-transactions';
@@ -68,6 +71,14 @@ export function useRecurringCalendar({
 }) {
     const recurring = useRecurringTransactions(today);
     const [visible, setVisible] = useRecurringPanelVisibility();
+    // Showing and hiding takes away the button that did it: the keyboard goes
+    // to the one that undoes it.
+    const [toggled, setToggled] = useState(false);
+    const show = (next: boolean) => {
+        setToggled(true);
+        setVisible(next);
+    };
+    const expected = usePage<SharedData>().props.recurringWaitingCount ?? 0;
     const [form, setForm] = useState<{ series: RecurringSeries | null }>();
     const [deleting, setDeleting] = useState<RecurringSeries | null>(null);
     const pauseRequest = useHttp({});
@@ -114,16 +125,24 @@ export function useRecurringCalendar({
 
     return {
         markOf,
-        waitingCard: data !== null && data.waiting.length > 0 && (
-            <RecurringWaitingCard waiting={data.waiting} onAnswered={refresh} />
-        ),
+        waitingCard:
+            data === null
+                ? recurring.status === 'loading' &&
+                  expected > 0 && <RecurringWaitingSkeleton count={expected} />
+                : data.waiting.length > 0 && (
+                      <RecurringWaitingCard
+                          waiting={data.waiting}
+                          onAnswered={refresh}
+                      />
+                  ),
         showButton: !visible && (
             <Button
                 variant="outline"
                 size={compact ? 'icon' : 'default'}
                 className={compact ? 'size-11' : undefined}
                 aria-label={__('Show calendar')}
-                onClick={() => setVisible(true)}
+                autoFocus={toggled}
+                onClick={() => show(true)}
             >
                 <CalendarDays className="size-4" aria-hidden />
                 {!compact && __('Show calendar')}
@@ -136,7 +155,8 @@ export function useRecurringCalendar({
                 onEdit={(series) => setForm({ series })}
                 onDelete={setDeleting}
                 onTogglePause={togglePause}
-                onHide={() => setVisible(false)}
+                onHide={() => show(false)}
+                focusOnShow={toggled}
             />
         ),
         dialogs: (

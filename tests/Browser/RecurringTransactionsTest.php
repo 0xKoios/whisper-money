@@ -157,6 +157,7 @@ it('stays hidden once hidden, which gives the list its columns back', function (
         ->assertPresent('[data-testid="transaction-list-layout"][data-layout="list"]')
         ->click('button[aria-label="Hide calendar"]')
         ->assertPresent('[data-testid="transaction-list-layout"][data-layout="table"]')
+        ->assertScript('document.activeElement.getAttribute("aria-label")', 'Show calendar')
         ->navigate('/transactions')
         ->assertPresent('button[aria-label="Show calendar"]')
         ->assertNotPresent('[data-test="recurring-panel"]')
@@ -164,5 +165,39 @@ it('stays hidden once hidden, which gives the list its columns back', function (
         ->assertPresent('[data-test="recurring-waiting"]')
         ->click('button[aria-label="Show calendar"]')
         ->assertPresent('[data-test="recurring-panel"]')
+        ->assertNoJavascriptErrors();
+});
+
+it('gives the list its columns beside the calendar in a wide window', function () {
+    Transaction::factory()->create([
+        'user_id' => $this->user->id,
+        'account_id' => $this->account->id,
+        'description' => 'Lunch',
+    ]);
+    $columnPicker = '[data-test="transaction-filters"] button[aria-label="Columns"]';
+
+    visitTransactionsWithCalendar()
+        ->resize(1600, 900)
+        ->assertPresent('[data-test="recurring-panel"]')
+        ->assertPresent('[data-testid="transaction-list-layout"][data-layout="table"]')
+        ->assertVisible($columnPicker)
+        ->resize(1280, 900)
+        ->assertPresent('[data-testid="transaction-list-layout"][data-layout="list"]')
+        // Nothing to choose the columns of.
+        ->assertMissing($columnPicker)
+        ->assertScript('document.querySelector(\'[data-test="transaction-filters"] > div\').offsetHeight', 36)
+        ->resize(1024, 900)
+        ->assertNotPresent('[data-test="recurring-panel"]')
+        ->assertVisible('button[aria-label="Show calendar"]')
+        ->assertNoJavascriptErrors();
+});
+
+it('draws what waits as high as the place kept for it', function () {
+    waitingChatGpt();
+
+    // RecurringWaitingSkeleton: 42 for the heading, 63 for each row.
+    visitTransactionsWithCalendar()
+        ->waitForText('Not counted in your balance or spending yet', 5)
+        ->assertScript('document.querySelector(\'[data-test="recurring-waiting"]\').offsetHeight', 105)
         ->assertNoJavascriptErrors();
 });

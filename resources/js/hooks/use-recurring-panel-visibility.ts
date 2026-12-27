@@ -3,7 +3,7 @@ import { readStoredValue, writeStoredValue } from '@/lib/safe-storage';
 import { useCallback, useState, useSyncExternalStore } from 'react';
 
 const STORAGE_KEY = 'recurring-panel-visible';
-const HAS_ROOM_QUERY = '(min-width: 1024px)';
+const HAS_ROOM_QUERY = '(min-width: 1280px)';
 
 const neverChanges = () => () => {};
 

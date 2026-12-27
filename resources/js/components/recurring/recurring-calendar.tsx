@@ -8,16 +8,33 @@ import { __ } from '@/utils/i18n';
 /** Any Monday, to name the week's days from. */
 const A_MONDAY = 4;
 
-function dotColor(entry: RecurringEntry): string {
+const DOTS = {
+    // A ring: its orange alone is too close to the red.
+    waiting: 'size-2 border-[1.5px] border-warning',
+    income: 'size-1.5 bg-success',
+    expense: 'size-1.5 bg-destructive',
+};
+
+type DotKind = keyof typeof DOTS;
+
+function dotKind(entry: RecurringEntry): DotKind {
     if (entry.status === 'waiting') {
-        return 'bg-warning';
+        return 'waiting';
     }
 
-    return entry.amount > 0 ? 'bg-success' : 'bg-destructive';
+    return entry.amount > 0 ? 'income' : 'expense';
+}
+
+/** The kinds of payment due on a day, always in the same order. */
+function dotKinds(due: RecurringEntry[]): DotKind[] {
+    const kinds = new Set(due.map(dotKind));
+
+    return (Object.keys(DOTS) as DotKind[]).filter((kind) => kinds.has(kind));
 }
 
 /**
- * The month as a small calendar: a dot for each payment on its day. Choosing
+ * The month as a small calendar: a dot on each day
+ * for every kind of payment due on it. Choosing
  * a day lists it, choosing it again goes back.
  */
 export function RecurringCalendar({
@@ -81,14 +98,12 @@ export function RecurringCalendar({
                         )}
                     >
                         {Number(date.slice(-2))}
-                        <span className="flex h-1.5 max-w-full gap-0.5 overflow-hidden">
-                            {due.map((entry) => (
+                        <span className="flex h-2 items-center gap-0.5">
+                            {dotKinds(due).map((kind) => (
                                 <span
-                                    key={`${entry.seriesId}-${entry.id}`}
-                                    className={cn(
-                                        'size-1.5 shrink-0 rounded-full',
-                                        dotColor(entry),
-                                    )}
+                                    key={kind}
+                                    data-kind={kind}
+                                    className={cn('rounded-full', DOTS[kind])}
                                 />
                             ))}
                         </span>

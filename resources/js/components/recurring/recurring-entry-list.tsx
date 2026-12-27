@@ -1,7 +1,4 @@
-import {
-    directionColor,
-    RecurringDirection,
-} from '@/components/recurring/recurring-direction';
+import { directionColor } from '@/components/recurring/recurring-direction';
 import { AmountDisplay } from '@/components/ui/amount-display';
 import { Button } from '@/components/ui/button';
 import {
@@ -37,7 +34,7 @@ export function RecurringSeriesMenu({
                 <Button
                     size="icon"
                     variant="ghost"
-                    className="size-8"
+                    className="size-8 text-muted-foreground max-md:size-11"
                     aria-label={__('Options for :name', { name: series.name })}
                 >
                     <Ellipsis className="size-4" />
@@ -82,18 +79,41 @@ function InstallmentProgress({ series }: { series: RecurringSeries }) {
     });
 
     return (
-        <span className="flex flex-col gap-1.5 pt-1">
-            <Progress
-                value={percent}
-                className="h-1"
-                aria-label={label}
-                aria-valuenow={percent}
-            />
-            <span className="text-xs text-muted-foreground">{label}</span>
-        </span>
+        <Progress
+            value={percent}
+            className="mt-2 h-1"
+            aria-label={label}
+            aria-valuenow={percent}
+        />
     );
 }
 
+/** What the line under a payment's name says after its date. */
+function entryDetail(
+    entry: RecurringEntry,
+    owner: RecurringSeries | undefined,
+    locale: string,
+): string | null {
+    if (entry.status === 'waiting') {
+        return __('Waiting for the amount');
+    }
+
+    if (entry.status === 'upcoming' && owner?.installmentsTotal) {
+        return (
+            owner.lastDueOn &&
+            __('last one :date', {
+                date: formatDateMedium(owner.lastDueOn, locale),
+            })
+        );
+    }
+
+    return null;
+}
+
+/**
+ * A payment per item: its name and amount, then its date. The options sit
+ * under the amount, so the amounts line up with the panel's edge.
+ */
 export function RecurringEntryList({
     entries,
     series,
@@ -105,51 +125,50 @@ export function RecurringEntryList({
     const locale = useLocale();
 
     return (
-        <ul className="flex flex-col pb-2" data-testid="recurring-entries">
+        <ul
+            className="flex flex-col px-4 pt-1 pb-3"
+            data-testid="recurring-entries"
+        >
             {entries.map((entry) => {
                 const owner = series.find(({ id }) => id === entry.seriesId);
-                const detail =
-                    entry.status === 'waiting'
-                        ? __('Waiting for the amount')
-                        : entry.categoryName;
+                const detail = entryDetail(entry, owner, locale);
 
                 return (
                     <li
                         key={`${entry.seriesId}-${entry.dueOn}`}
-                        className="flex items-start gap-2 py-1.5 pr-2 pl-4 text-sm"
+                        className="flex flex-col py-2 text-sm"
                     >
-                        <span className="flex h-5 items-center">
-                            <RecurringDirection amount={entry.amount} />
-                        </span>
-                        <span className="flex min-w-0 flex-1 flex-col">
-                            <span className="flex items-baseline gap-2">
-                                <span className="min-w-0 flex-1 truncate">
-                                    {entry.name}
-                                </span>
-                                <AmountDisplay
-                                    amountInCents={entry.amount}
-                                    currencyCode={entry.currencyCode}
-                                    showSign={entry.amount > 0}
-                                    weight="medium"
-                                    className={cn(
-                                        'tabular-nums',
-                                        directionColor(entry.amount),
-                                    )}
-                                />
+                        <span className="flex items-baseline gap-3">
+                            <span className="min-w-0 flex-1 truncate font-medium">
+                                {entry.name}
                             </span>
-                            <span className="truncate text-xs text-muted-foreground">
+                            <AmountDisplay
+                                amountInCents={entry.amount}
+                                currencyCode={entry.currencyCode}
+                                showSign={entry.amount > 0}
+                                weight="medium"
+                                className={cn(
+                                    'tabular-nums',
+                                    directionColor(entry.amount),
+                                )}
+                            />
+                        </span>
+                        <span className="flex h-5 items-center gap-3">
+                            <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
                                 {formatDate(entry.dueOn, 'MMM d', locale)}
                                 {detail && ` · ${detail}`}
                             </span>
-                            {owner && entry.status === 'upcoming' && (
-                                <InstallmentProgress series={owner} />
+                            {owner && (
+                                <span className="-mr-2">
+                                    <RecurringSeriesMenu
+                                        series={owner}
+                                        {...actions}
+                                    />
+                                </span>
                             )}
                         </span>
-                        {owner ? (
-                            <RecurringSeriesMenu series={owner} {...actions} />
-                        ) : (
-                            // Keeps the amounts in one column.
-                            <span className="size-8" />
+                        {owner && entry.status === 'upcoming' && (
+                            <InstallmentProgress series={owner} />
                         )}
                     </li>
                 );

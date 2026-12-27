@@ -83,7 +83,9 @@ it('shows checkboxes only while editing in bulk', function () {
 it('picks rows by clicking them in the compact list while editing in bulk', function () {
     $page = visit('/transactions')->resize(1440, 900);
 
-    $page->click('Bulk edit')
+    $page->assertNotPresent('[data-testid="transaction-row-empty-circle"]')
+        ->click('Bulk edit')
+        ->assertPresent('[data-testid="transaction-row-empty-circle"]')
         ->click('[data-testid="transaction-list-row"]:has-text("Coffee subscription")')
         ->click('[data-testid="transaction-list-row"]:has-text("Weekly groceries market")')
         ->assertSeeIn('[data-testid="bulk-selected-count"]', '2')

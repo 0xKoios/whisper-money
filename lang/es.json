@@ -5061,5 +5061,9 @@
     "Transactions already recorded stay. Anything waiting for confirmation is removed.": "Las transacciones ya registradas se conservan. Lo que espera confirmación se elimina.",
     "Could not save. Try again.": "No se pudo guardar. Inténtalo de nuevo.",
     "Show calendar": "Mostrar calendario",
-    "Bulk edit": "Editar en bloque"
+    "Bulk edit": "Editar en bloque",
+    "last one :date": "último el :date",
+    "Recorded :name": ":name registrado",
+    "Skipped :name, due :date": ":name omitido, con fecha :date",
+    "You need an account that is not connected to a bank.": "Necesitas una cuenta que no esté conectada a un banco."
 }

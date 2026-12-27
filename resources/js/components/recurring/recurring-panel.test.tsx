@@ -191,12 +191,12 @@ describe('RecurringPanel', () => {
         render(<Panel />);
 
         expect(
-            await screen.findByText('4 of 10 paid · last one 5 Jul 2027'),
+            await screen.findByText(/· last one 5 Jul 2027$/),
         ).toBeInTheDocument();
-        expect(screen.getByRole('progressbar')).toHaveAttribute(
-            'aria-valuenow',
-            '40',
-        );
+        const progress = screen.getByRole('progressbar', {
+            name: '4 of 10 paid · last one 5 Jul 2027',
+        });
+        expect(progress).toHaveAttribute('aria-valuenow', '40');
     });
 
     it('manages a series from its row', async () => {
@@ -327,5 +327,33 @@ describe('RecurringPanel', () => {
         expect(within(list()).getByText('-41900')).toHaveClass(
             'text-destructive',
         );
+    });
+
+    it('draws one dot for each kind of payment on a day', async () => {
+        const on = { dueOn: '2027-01-20' };
+        answerWith(
+            recurringMonth({
+                entries: [
+                    recurringEntry({ ...on, seriesId: 'a', amount: -100 }),
+                    recurringEntry({ ...on, seriesId: 'b', amount: -200 }),
+                    recurringEntry({
+                        ...on,
+                        seriesId: 'c',
+                        id: 'c',
+                        status: 'waiting',
+                    }),
+                    recurringEntry({ ...on, seriesId: 'd', amount: 300 }),
+                ],
+            }),
+        );
+        render(<Panel />);
+
+        const day = await screen.findByRole('button', {
+            name: '20 January, 4 recurring',
+        });
+        const kinds = [...day.querySelectorAll('[data-kind]')].map((dot) =>
+            dot.getAttribute('data-kind'),
+        );
+        expect(kinds).toEqual(['waiting', 'income', 'expense']);
     });
 });

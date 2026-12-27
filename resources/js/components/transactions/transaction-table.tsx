@@ -424,10 +424,13 @@ export function TransactionTable({
                                                 {__('Bulk edit')}
                                             </span>
                                         </Button>
-                                        <DataTableViewOptions
-                                            table={table}
-                                            iconOnly
-                                        />
+                                        {/* As wide as the list, which has no columns to choose below this. */}
+                                        <span className="@max-4xl:hidden">
+                                            <DataTableViewOptions
+                                                table={table}
+                                                iconOnly
+                                            />
+                                        </span>
                                     </>
                                 )
                             }
@@ -450,7 +453,7 @@ export function TransactionTable({
                             rowSelection={rowSelection}
                             daySummaryOf={source.daySummaryOf}
                             selectionMode={selectionMode.forRows}
-                            isBulkEditing={isBulkEditing}
+                            isBulkEditing={isBulkEditing && !isMobile}
                             listRow={{
                                 categories,
                                 labels,

@@ -21,6 +21,7 @@ import { TransactionFilterSummary } from '@/components/transactions/transaction-
 import { TransactionsHeaderActions } from '@/components/transactions/transactions-header-actions';
 import { useRecurringChargesPanel } from '@/hooks/use-recurring-charges-panel';
 import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
+import { PHONE_INSET } from '@/lib/compact-list-style';
 import { type CursorPaginatedResponse } from '@/lib/cursor-pagination';
 import { isNewSince } from '@/lib/new-transactions';
 import { type ServerDayTotal } from '@/lib/transaction-day-groups';
@@ -169,7 +170,7 @@ export default function Transactions({
             <div
                 className={cn(
                     'grid gap-6 p-6',
-                    calendar.panel && 'lg:grid-cols-[minmax(0,1fr)_360px]',
+                    calendar.panel && 'xl:grid-cols-[minmax(0,1fr)_304px]',
                 )}
             >
                 {/* One child, so the dialogs and the bulk bar it mounts after
@@ -196,7 +197,7 @@ export default function Transactions({
                                 className="items-center"
                                 title={__('Transactions')}
                                 actions={
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex flex-wrap items-center gap-2">
                                         {calendar.showButton}
                                         <TransactionsHeaderActions
                                             transactions={allTransactions}
@@ -267,7 +268,10 @@ export default function Transactions({
                     // Above the list where there is no room beside it.
                     <aside
                         aria-label={__('Recurring')}
-                        className="order-first min-w-0 lg:sticky lg:top-6 lg:order-none lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-y-auto"
+                        className={cn(
+                            'order-first min-w-0 xl:sticky xl:top-6 xl:order-none xl:max-h-[calc(100dvh-3rem)] xl:self-start xl:overflow-y-auto',
+                            PHONE_INSET,
+                        )}
                     >
                         {calendar.panel}
                     </aside>
