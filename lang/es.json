@@ -5021,5 +5021,20 @@
     "Offline: changes can't be saved": "Sin conexión: no se pueden guardar cambios",
     "This account no longer takes new transactions.": "Esta cuenta ya no admite transacciones nuevas.",
     "This one was already answered.": "Esta ya estaba respondida.",
-    "Choose today or a later date.": "Elige hoy o una fecha posterior."
+    "Choose today or a later date.": "Elige hoy o una fecha posterior.",
+    ":date, :count recurring": ":date, :count recurrentes",
+    ":paid of :total paid · last one :date": ":paid de :total pagados · último el :date",
+    "Add recurring": "Añadir recurrente",
+    "Could not load recurring transactions.": "No se pudieron cargar las transacciones recurrentes.",
+    "Hide calendar": "Ocultar calendario",
+    "Its account no longer takes new transactions.": "Su cuenta ya no admite transacciones nuevas.",
+    "Nothing recurring here.": "No hay nada recurrente aquí.",
+    "Options for :name": "Opciones de :name",
+    "Pause": "Pausar",
+    "Paused (:count)": "En pausa (:count)",
+    "Planned": "Previsto",
+    "Recorded": "Registrado",
+    "Resume": "Reanudar",
+    "Still to come this month": "Por llegar este mes",
+    "Waiting for the amount": "Falta el importe"
 }
