@@ -403,3 +403,26 @@ it('leaves the accounts out of the phone sheet on an account page', function () 
         ->assertDontSee('Hotel in Lisbon')
         ->assertNoJavascriptErrors();
 });
+
+it('keeps the toolbar on one row beside the calendar', function () {
+    $page = visit('/transactions')->resize(1440, 900);
+    $toolbar = fn (): array => json_decode($page->script(<<<'JS'
+        (() => {
+            const row = document.querySelector('[data-test="transaction-filters"] > div');
+            const bulkEdit = [...row.querySelectorAll('button')].find((button) => button.textContent.includes('Bulk edit'));
+
+            return JSON.stringify({ height: row.offsetHeight, bulkEdit: bulkEdit.offsetWidth });
+        })()
+    JS), true);
+
+    $page->assertPresent('[data-testid="transaction-compact-list"]');
+    expect($toolbar())->toBe(['height' => 36, 'bulkEdit' => 36]);
+
+    // With the calendar hidden there is room to spell the buttons out.
+    $page->click('button[aria-label="Hide calendar"]')
+        ->assertPresent('[data-testid="transaction-table-row"]');
+    expect($toolbar()['height'])->toBe(36)
+        ->and($toolbar()['bulkEdit'])->toBeGreaterThan(80);
+
+    $page->assertNoJavascriptErrors();
+});

@@ -65,7 +65,8 @@ interface DesktopTransactionFiltersProps {
 /**
  * The filters above a desktop list: a toolbar with the period stepper, the
  * search, "+ Filter" and the saved views, then one chip per active filter.
- * Every change applies at once.
+ * Every change applies at once. Short of room (beside the calendar) the buttons
+ * at its end turn into icons, so it stays on one row.
  */
 export function DesktopTransactionFilters({
     filters,
@@ -110,7 +111,10 @@ export function DesktopTransactionFilters({
     };
 
     return (
-        <div className="flex flex-col gap-3" data-test="transaction-filters">
+        <div
+            className="@container flex flex-col gap-3"
+            data-test="transaction-filters"
+        >
             <div className="flex flex-wrap items-center gap-2">
                 <PeriodStepper
                     dateFrom={filters.dateFrom}
@@ -220,7 +224,7 @@ function SearchField({
     });
 
     return (
-        <label className="flex h-9 max-w-[460px] min-w-[240px] flex-[1_1_320px] items-center gap-2 rounded-md border border-input bg-transparent px-3 shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 dark:bg-input/30">
+        <label className="flex h-9 max-w-[460px] min-w-[240px] flex-[1_1_240px] items-center gap-2 rounded-md border border-input bg-transparent px-3 shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 @max-4xl:min-w-[180px] @max-4xl:basis-[180px] dark:bg-input/30">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
             <input
                 ref={inputRef}

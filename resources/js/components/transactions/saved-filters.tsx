@@ -34,6 +34,10 @@ import {
 import { EmptyState, EmptyStateDescription } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
 import {
+    TOOLBAR_ICON_WHEN_NARROW,
+    TOOLBAR_LABEL_WHEN_WIDE,
+} from '@/lib/toolbar-button-style';
+import {
     deserializeFilters,
     filtersFingerprint,
     hasActiveFilters,
@@ -284,7 +288,7 @@ export function SavedFiltersMenu({
                 {activeFilter ? (
                     <Button
                         variant="secondary"
-                        className="max-w-[200px]"
+                        className="max-w-[200px] @max-4xl:max-w-[140px]"
                         aria-label={__('Saved filters')}
                     >
                         <BookmarkCheck className="mr-1 h-4 w-4 shrink-0" />
@@ -299,10 +303,16 @@ export function SavedFiltersMenu({
                         )}
                     </Button>
                 ) : labelled ? (
-                    <Button variant="ghost">
+                    <Button
+                        variant="ghost"
+                        className={TOOLBAR_ICON_WHEN_NARROW}
+                        title={__('Saved views')}
+                    >
                         <Bookmark className="h-4 w-4" />
-                        {__('Saved views')}
-                        <ChevronDown className="h-4 w-4 opacity-50" />
+                        <span className={TOOLBAR_LABEL_WHEN_WIDE}>
+                            {__('Saved views')}
+                        </span>
+                        <ChevronDown className="h-4 w-4 opacity-50 @max-4xl:hidden" />
                     </Button>
                 ) : (
                     <Button

@@ -19,6 +19,10 @@ import { useTransactionRowEditing } from '@/hooks/use-transaction-row-editing';
 import { PHONE_INSET } from '@/lib/compact-list-style';
 import { type AppRow, appTableOptions } from '@/lib/table-features';
 import {
+    TOOLBAR_ICON_WHEN_NARROW,
+    TOOLBAR_LABEL_WHEN_WIDE,
+} from '@/lib/toolbar-button-style';
+import {
     type Account,
     type Bank,
     type CreditCardPayment,
@@ -402,6 +406,8 @@ export function TransactionTable({
                                                     ? 'secondary'
                                                     : 'ghost'
                                             }
+                                            className={TOOLBAR_ICON_WHEN_NARROW}
+                                            title={__('Bulk edit')}
                                             aria-pressed={showsCheckboxes}
                                             onClick={() =>
                                                 showsCheckboxes
@@ -410,7 +416,13 @@ export function TransactionTable({
                                             }
                                         >
                                             <ListChecks className="size-4" />
-                                            {__('Bulk edit')}
+                                            <span
+                                                className={
+                                                    TOOLBAR_LABEL_WHEN_WIDE
+                                                }
+                                            >
+                                                {__('Bulk edit')}
+                                            </span>
                                         </Button>
                                         <DataTableViewOptions
                                             table={table}
