@@ -6,6 +6,7 @@ import { TransactionTable } from '@/components/transactions/transaction-table';
 import { useAiCategorizationConsent } from '@/hooks/use-ai-categorization-consent';
 import { useLocale } from '@/hooks/use-locale';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useRecurringCalendar } from '@/hooks/use-recurring-calendar';
 import { useSecondOffer } from '@/hooks/use-second-offer';
 import {
     useServerTransactionSource,
@@ -26,6 +27,7 @@ import { type ServerDayTotal } from '@/lib/transaction-day-groups';
 import { describeActiveFilters } from '@/lib/transaction-filter-chips';
 import { facetChips } from '@/lib/transaction-filter-facets';
 import { hasActiveFilters } from '@/lib/transaction-filter-serialization';
+import { cn } from '@/lib/utils';
 import { type BreadcrumbItem } from '@/types';
 import {
     filterTransactionalAccounts,
@@ -112,6 +114,13 @@ export default function Transactions({
     });
     const { rows: allTransactions, filters } = source;
     const refreshTransactions = source.reload;
+    const calendar = useRecurringCalendar({
+        accounts,
+        categories,
+        reloadRows: refreshTransactions,
+        otherMarkOf: recurring.markOf,
+        compact: isMobile,
+    });
     const ai = useAiCategorizationConsent({
         rows: allTransactions,
         refreshRows: refreshTransactions,
@@ -153,10 +162,15 @@ export default function Transactions({
         <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title={__('Transactions')} />
 
-            <div className="space-y-6 p-6">
+            <div
+                className={cn(
+                    'grid gap-6 p-6',
+                    calendar.panel && 'lg:grid-cols-[minmax(0,1fr)_360px]',
+                )}
+            >
                 {/* One child, so the dialogs and the bulk bar it mounts after
                     the table never take part in the spacing above. */}
-                <div>
+                <div className="min-w-0">
                     <TransactionTable
                         source={source}
                         categories={categories}
@@ -167,7 +181,7 @@ export default function Transactions({
                         enableSavedFilters
                         categorizingIds={ai.categorizingIds}
                         isNewRow={isNewRow}
-                        markOf={recurring.markOf}
+                        markOf={calendar.markOf}
                         rowCellClassName="pt-2.5 pb-2"
                         confirmBulkByTyping
                         announceBulkOutcome
@@ -178,45 +192,54 @@ export default function Transactions({
                                 className="items-center"
                                 title={__('Transactions')}
                                 actions={
-                                    <TransactionsHeaderActions
-                                        transactions={allTransactions}
-                                        hasTransactionalAccounts={
-                                            hasTransactionalAccounts
-                                        }
-                                        onReEvaluateComplete={() => {
-                                            clearSelection();
-                                            refreshTransactions();
-                                        }}
-                                        exportOptions={exportOptionsWith(
-                                            labels,
-                                        )}
-                                        compact={isMobile}
-                                        recurring={recurring.headerButton}
-                                    />
+                                    <div className="flex items-center gap-2">
+                                        {calendar.showButton}
+                                        <TransactionsHeaderActions
+                                            transactions={allTransactions}
+                                            hasTransactionalAccounts={
+                                                hasTransactionalAccounts
+                                            }
+                                            onReEvaluateComplete={() => {
+                                                clearSelection();
+                                                refreshTransactions();
+                                            }}
+                                            exportOptions={exportOptionsWith(
+                                                labels,
+                                            )}
+                                            compact={isMobile}
+                                            recurring={recurring.headerButton}
+                                        />
+                                    </div>
                                 }
                             />
                         )}
                         aboveRows={
-                            // Null is the server saying there is no filter
-                            // to sum up; while a query is on its way the
-                            // card waits for that query's own summary.
-                            hasActiveFilters(filters) &&
-                            (source.isLoading || filterSummary !== null) ? (
-                                <TransactionFilterSummary
-                                    summary={
-                                        source.isLoading
-                                            ? undefined
-                                            : (filterSummary ?? undefined)
-                                    }
-                                    filters={filters}
-                                    filterDescription={summaryCaption(filters, {
-                                        categories,
-                                        accounts,
-                                        labels: initialLabels,
-                                        locale,
-                                    })}
-                                />
-                            ) : null
+                            <>
+                                {calendar.waitingCard}
+                                {/* Null is the server saying there is no filter to sum up; while a query is on its way the card waits for that query's own summary. */}
+                                {hasActiveFilters(filters) &&
+                                    (source.isLoading ||
+                                        filterSummary !== null) && (
+                                        <TransactionFilterSummary
+                                            summary={
+                                                source.isLoading
+                                                    ? undefined
+                                                    : (filterSummary ??
+                                                      undefined)
+                                            }
+                                            filters={filters}
+                                            filterDescription={summaryCaption(
+                                                filters,
+                                                {
+                                                    categories,
+                                                    accounts,
+                                                    labels: initialLabels,
+                                                    locale,
+                                                },
+                                            )}
+                                        />
+                                    )}
+                            </>
                         }
                         topRow={
                             ai.showBanner || secondOffer ? (
@@ -236,7 +259,17 @@ export default function Transactions({
                         }
                     />
                 </div>
+                {calendar.panel && (
+                    // Above the list where there is no room beside it.
+                    <aside
+                        aria-label={__('Recurring')}
+                        className="order-first min-w-0 lg:sticky lg:top-6 lg:order-none lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-y-auto"
+                    >
+                        {calendar.panel}
+                    </aside>
+                )}
             </div>
+            {calendar.dialogs}
 
             <RecurringChargesPanel
                 open={recurring.open}

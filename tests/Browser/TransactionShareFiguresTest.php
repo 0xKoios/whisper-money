@@ -78,7 +78,7 @@ it('counts a quarter of an expense everywhere once its share is set to 25 %', fu
         ->assertSee('$1,960')
         ->assertNoJavascriptErrors();
 
-    visit('/transactions')
+    visitTransactionsTable()
         ->assertSee('Weekly shop')
         ->click('tbody button:has-text("Open menu")')
         ->click('[role="menuitem"]:has-text("My share…")')

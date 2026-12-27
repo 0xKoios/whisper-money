@@ -7,6 +7,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useConnectionsNeedingAction } from '@/hooks/use-connections-needing-action';
+import { useRecurringWaitingCount } from '@/hooks/use-recurring-waiting-count';
 import { useWebHaptics } from '@/hooks/use-web-haptics';
 import { isNavItemActive } from '@/providers/menu-item-provider';
 import { type NavItem } from '@/types';
@@ -16,16 +17,19 @@ import { Link, usePage } from '@inertiajs/react';
 export function NavMain({ items = [] }: { items: NavItem[] }) {
     const page = usePage();
     const { trigger } = useWebHaptics();
-    const connectionsNeedingAction = useConnectionsNeedingAction();
+    const needsUser: Partial<
+        Record<string, ReturnType<typeof useConnectionsNeedingAction>>
+    > = {
+        connections: useConnectionsNeedingAction(),
+        transactions: useRecurringWaitingCount(),
+    };
+
     return (
         <SidebarGroup className="px-2 py-0">
             <SidebarGroupLabel>{__('Platform')}</SidebarGroupLabel>
             <SidebarMenu>
                 {items.map((item) => {
-                    const actionRequired =
-                        item.id === 'connections'
-                            ? connectionsNeedingAction
-                            : null;
+                    const actionRequired = item.id && needsUser[item.id];
 
                     return (
                         <SidebarMenuItem key={item.title}>
@@ -63,7 +67,7 @@ export function NavMain({ items = [] }: { items: NavItem[] }) {
                                 <SidebarMenuBadge
                                     aria-hidden="true"
                                     className="rounded-full bg-warning text-warning-foreground group-data-[collapsible=icon]:-top-1! group-data-[collapsible=icon]:-right-1 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:h-4 group-data-[collapsible=icon]:min-w-4 group-data-[collapsible=icon]:text-[10px] peer-hover/menu-button:text-warning-foreground peer-data-[active=true]/menu-button:text-warning-foreground"
-                                    data-test="connections-action-required"
+                                    data-test={`${item.id}-action-required`}
                                 >
                                     {actionRequired.count}
                                 </SidebarMenuBadge>

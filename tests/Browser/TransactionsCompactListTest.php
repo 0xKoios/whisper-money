@@ -30,7 +30,7 @@ function visitTransactionListOnAPhone(): mixed
 }
 
 it('draws the table on a wide screen and the compact list once the sidebar leaves no room for it', function () {
-    $page = visit('/transactions')->resize(1440, 900);
+    $page = visitTransactionsTable()->resize(1440, 900);
 
     $page->assertPresent('[data-testid="transaction-list-layout"][data-layout="table"]')
         ->assertPresent('tr:has-text("Weekly groceries market")')

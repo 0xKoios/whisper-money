@@ -77,7 +77,7 @@ it('splits from the row menu, the entry point people actually use', function () 
 
     actingAs($user);
 
-    $page = visit('/transactions');
+    $page = visitTransactionsTable();
 
     $page->assertSee('CORNER SHOP')
         ->click('Open menu')

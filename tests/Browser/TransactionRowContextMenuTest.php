@@ -22,7 +22,7 @@ beforeEach(function () {
 });
 
 it('keeps the row menu open when right-clicking a row at the bottom of the window', function () {
-    $page = visit('/transactions')->resize(1440, 900);
+    $page = visitTransactionsTable()->resize(1440, 900);
 
     $page->assertSee('Weekly groceries market');
 

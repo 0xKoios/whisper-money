@@ -320,6 +320,8 @@ export interface SharedData {
     /** Whether the header offers its own add-transaction button. */
     showHeaderAddTransaction: boolean;
     bankConnectionIssues: BankConnectionIssue[];
+    /** Recurring dates that wait for the user to give their amount. */
+    recurringWaitingCount: number;
     bankingConnections: Pick<
         BankingConnection,
         'id' | 'aspsp_name' | 'provider' | 'status'

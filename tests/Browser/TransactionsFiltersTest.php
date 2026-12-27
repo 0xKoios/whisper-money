@@ -272,7 +272,7 @@ it('loads the next page of movements on demand', function () {
     // One page of rows plus ten, so the oldest is only reachable by loading more.
     $this->fixture->addOlderMovements(52);
 
-    $page = visit('/transactions');
+    $page = visitTransactionsTable();
 
     $page->assertSee('Weekly groceries market')
         ->assertSee(TransactionsPageFixture::PAGE_SIZE.' transactions loaded');
@@ -284,7 +284,7 @@ it('loads the next page of movements on demand', function () {
 });
 
 it('always lists newest first under day headers, even from a bookmarked sort', function () {
-    $page = visit('/transactions?sort=creditor_name');
+    $page = visitTransactionsTable('/transactions?sort=creditor_name');
 
     // The first row is the header of the newest day and the first transaction
     // sits right under it; no heading offers another order.

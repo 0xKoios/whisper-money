@@ -9,7 +9,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const page = vi.hoisted(() => ({
     url: '/dashboard',
-    props: { bankConnectionIssues: [] as { id: string }[] },
+    props: {
+        bankConnectionIssues: [] as { id: string }[],
+        recurringWaitingCount: 0,
+    },
 }));
 
 vi.mock('@inertiajs/react', () => ({
@@ -53,6 +56,7 @@ function renderNavigation(brokenConnections: number) {
 }
 
 beforeEach(() => {
+    page.props.recurringWaitingCount = 0;
     window.matchMedia = vi.fn().mockReturnValue({
         matches: false,
         addEventListener: vi.fn(),
@@ -89,5 +93,30 @@ describe('connections that need the user, in the navigation', () => {
         expect(
             screen.getByRole('button', { name: 'More Action required' }),
         ).toBeInTheDocument();
+    });
+});
+
+describe('recurring amounts that wait for the user, in the navigation', () => {
+    it('says nothing while none waits', () => {
+        renderNavigation(0);
+
+        expect(
+            screen.getByRole('link', { name: 'Transactions' }),
+        ).toBeInTheDocument();
+    });
+
+    it.each([
+        [2, '2'],
+        [12, '9+'],
+    ])('counts %i as %s', (waiting, count) => {
+        page.props.recurringWaitingCount = waiting;
+        renderNavigation(0);
+
+        expect(
+            screen.getByRole('link', {
+                name: `Transactions ${count} waiting for you`,
+            }),
+        ).toBeInTheDocument();
+        expect(screen.getByText(count)).toBeInTheDocument();
     });
 });

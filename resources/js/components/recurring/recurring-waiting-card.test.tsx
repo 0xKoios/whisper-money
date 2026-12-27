@@ -85,6 +85,8 @@ describe('RecurringWaitingCard', () => {
 
         await sent[0].succeed();
         expect(onAnswered).toHaveBeenCalledOnce();
+        // Until the list comes back without it, a second click does nothing.
+        expect(row(0).getByRole('button', { name: 'Confirm' })).toBeDisabled();
     });
 
     it('skips', async () => {

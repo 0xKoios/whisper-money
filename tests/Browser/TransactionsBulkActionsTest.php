@@ -37,7 +37,7 @@ function seedGroceriesRule(TransactionsPageFixture $fixture): AutomationRule
 }
 
 it('changes the category of every selected row', function () {
-    $page = visit('/transactions');
+    $page = visitTransactionsTable();
 
     $page->assertSee('Weekly groceries market')
         ->click('tr:has-text("Weekly groceries market") [aria-label="Select row"]')
@@ -62,7 +62,7 @@ it('changes the category of every selected row', function () {
 });
 
 it('extends the selection to every row matching the filters', function () {
-    $page = visit('/transactions');
+    $page = visitTransactionsTable();
 
     $page->assertSee('Weekly groceries market')
         ->click('tr:has-text("Weekly groceries market") [aria-label="Select row"]')
@@ -81,7 +81,7 @@ it('extends the selection to every row matching the filters', function () {
 });
 
 it('adds a label to the selection and clears it from the rows without a reload', function () {
-    $page = visit('/transactions');
+    $page = visitTransactionsTable();
 
     $page->assertSee('Weekly groceries market')
         ->click('tr:has-text("Weekly groceries market") [aria-label="Select row"]')
@@ -118,7 +118,7 @@ it('writes one note on the selection, replacing theirs, and removes it again wit
     $this->fixture->movementNamed('Weekly groceries market')->update(['notes' => 'Old note']);
 
     // Notes are an optional column on the desktop table, hidden by default.
-    $page = visit('/transactions');
+    $page = visitTransactionsTable();
     $page->script("localStorage.setItem('transactions-column-visibility', JSON.stringify({ notes: true }))");
 
     $page->navigate('/transactions')
@@ -153,7 +153,7 @@ it('writes one note on the selection, replacing theirs, and removes it again wit
 });
 
 it('deletes the selected rows through the confirmation dialog', function () {
-    $page = visit('/transactions');
+    $page = visitTransactionsTable();
 
     $page->assertSee('Weekly groceries market')
         ->click('tr:has-text("Weekly groceries market") [aria-label="Select row"]')
@@ -177,7 +177,7 @@ it('deletes the selected rows through the confirmation dialog', function () {
 it('runs the automation rules again over the selection', function () {
     seedGroceriesRule($this->fixture);
 
-    $page = visit('/transactions');
+    $page = visitTransactionsTable();
 
     $page->assertSee('Weekly groceries market')
         ->click('tr:has-text("Weekly groceries market") [aria-label="Select row"]')
@@ -195,7 +195,7 @@ it('runs the automation rules again over the selection', function () {
 });
 
 it('drives the selection from the keyboard', function () {
-    $page = visit('/transactions');
+    $page = visitTransactionsTable();
 
     $page->assertSee('Weekly groceries market')
         ->click('tr:has-text("Weekly groceries market") [aria-label="Select row"]')
@@ -227,7 +227,7 @@ it('drives the selection from the keyboard', function () {
 it('runs the automation rules again for a single row from its actions menu', function () {
     seedGroceriesRule($this->fixture);
 
-    $page = visit('/transactions');
+    $page = visitTransactionsTable();
 
     $page->assertSee('Weekly groceries market')
         ->click('tr:has-text("Weekly groceries market") button:has-text("Open menu")')

@@ -6,7 +6,9 @@ import { AmountInput } from '@/components/ui/amount-input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useLocale } from '@/hooks/use-locale';
+import { PHONE_INSET } from '@/lib/compact-list-style';
 import { orSayItFailed } from '@/lib/recurring-requests';
+import { cn } from '@/lib/utils';
 import { type RecurringEntry } from '@/types/recurring';
 import { formatDateMedium } from '@/utils/date';
 import { __ } from '@/utils/i18n';
@@ -25,9 +27,11 @@ function WaitingRow({
 }) {
     const locale = useLocale();
     const amountId = useId();
-    const { data, setData, post, processing } = useHttp({
+    const { data, setData, post, processing, wasSuccessful } = useHttp({
         amount: Math.abs(entry.amount),
     });
+    // Once answered it is on its way out of the list.
+    const isBusy = processing || wasSuccessful;
 
     const answer = (url: string) =>
         void orSayItFailed(
@@ -68,7 +72,7 @@ function WaitingRow({
                         value={data.amount}
                         onChange={(amount) => setData('amount', amount)}
                         currencyCode={entry.currencyCode}
-                        disabled={processing}
+                        disabled={isBusy}
                         className="bg-background"
                         commitOnChange
                     />
@@ -76,7 +80,7 @@ function WaitingRow({
                 <Button
                     type="submit"
                     size="sm"
-                    disabled={processing || data.amount <= 0}
+                    disabled={isBusy || data.amount <= 0}
                 >
                     {__('Confirm')}
                 </Button>
@@ -84,7 +88,7 @@ function WaitingRow({
                     type="button"
                     size="sm"
                     variant="ghost"
-                    disabled={processing}
+                    disabled={isBusy}
                     onClick={() => answer(skip.url(occurrenceId))}
                 >
                     {__('Skip this one')}
@@ -111,7 +115,10 @@ export function RecurringWaitingCard({
 
     return (
         <section
-            className="overflow-hidden rounded-xl border border-warning/50 bg-warning/10"
+            className={cn(
+                'overflow-hidden rounded-xl border border-warning/50 bg-warning/10',
+                PHONE_INSET,
+            )}
             data-test="recurring-waiting"
         >
             <h2 className="flex flex-wrap items-baseline gap-x-2 border-b border-warning/30 px-4 py-2.5 text-sm">

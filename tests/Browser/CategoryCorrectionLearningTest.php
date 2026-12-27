@@ -38,7 +38,7 @@ it('learns a forward rule from an inline correction and lets the user undo it', 
 
     actingAs($user);
 
-    $page = visit('/transactions');
+    $page = visitTransactionsTable();
 
     $page->assertSee('Transactions')
         ->waitForText('Mercadona compra', 10)

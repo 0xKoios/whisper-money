@@ -204,7 +204,7 @@ it('can delete a transaction from the actions menu', function () {
 
     actingAs($user);
 
-    $page = visit('/transactions');
+    $page = visitTransactionsTable();
 
     $page->assertSee('Transactions')
         ->waitForText('Disposable transaction', 10)

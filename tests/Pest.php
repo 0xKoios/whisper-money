@@ -1049,3 +1049,12 @@ function clickLoadMore(mixed $page): mixed
         }
         JS);
 }
+
+/**
+ * The transactions page as a table: the recurring calendar beside it, there by
+ * default, leaves room for the compact list only.
+ */
+function visitTransactionsTable(string $url = '/transactions'): mixed
+{
+    return visit($url)->click('button[aria-label="Hide calendar"]');
+}

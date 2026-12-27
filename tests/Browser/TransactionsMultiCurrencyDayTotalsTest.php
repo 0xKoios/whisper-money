@@ -96,7 +96,7 @@ function dayHeaderSelector(string $day): string
 }
 
 it('adds up each day of /transactions in the user currency, at the day rate', function () {
-    $page = visit('/transactions')->resize(1440, 900);
+    $page = visitTransactionsTable()->resize(1440, 900);
 
     $page->assertPresent('[data-testid="transaction-list-layout"][data-layout="table"]')
         ->assertSee('Bakery in Madrid')

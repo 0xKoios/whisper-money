@@ -29,6 +29,7 @@ export function heldUseHttp(sent: SentRequest[]) {
         const [data, setAll] = useState(initial);
         const [errors, setErrors] = useState<Record<string, string>>({});
         const [processing, setProcessing] = useState(false);
+        const [wasSuccessful, setWasSuccessful] = useState(false);
 
         const send =
             (method: string) =>
@@ -48,6 +49,7 @@ export function heldUseHttp(sent: SentRequest[]) {
                         data,
                         succeed: (response) =>
                             answer(() => {
+                                setWasSuccessful(true);
                                 options.onSuccess?.(response);
                                 resolve(response);
                             }),
@@ -70,6 +72,7 @@ export function heldUseHttp(sent: SentRequest[]) {
             data,
             errors,
             processing,
+            wasSuccessful,
             setData: (key: keyof T, value: unknown) =>
                 setAll((current) => ({ ...current, [key]: value })),
             post: send('post'),
