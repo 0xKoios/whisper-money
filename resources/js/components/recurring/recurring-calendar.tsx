@@ -88,7 +88,7 @@ export function RecurringCalendar({
                         }
                         onClick={() => onSelect(isSelected ? null : date)}
                         className={cn(
-                            'flex h-11 cursor-pointer flex-col items-center justify-center gap-1 rounded-md text-sm tabular-nums outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                            'flex h-11 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md text-sm leading-none tabular-nums outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 xl:h-9',
                             due.length > 0
                                 ? 'bg-muted/60 font-medium'
                                 : 'text-muted-foreground',

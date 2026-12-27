@@ -159,7 +159,7 @@ export function RecurringEntryList({
                                 {detail && ` · ${detail}`}
                             </span>
                             {owner && (
-                                <span className="-mr-2">
+                                <span className="-mr-2 max-md:-mr-3.5">
                                     <RecurringSeriesMenu
                                         series={owner}
                                         {...actions}

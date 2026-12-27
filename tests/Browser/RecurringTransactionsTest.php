@@ -201,3 +201,18 @@ it('draws what waits as high as the place kept for it', function () {
         ->assertScript('document.querySelector(\'[data-test="recurring-waiting"]\').offsetHeight', 105)
         ->assertNoJavascriptErrors();
 });
+
+it('draws the days square and the calendar as plain as the list beside it', function () {
+    visitTransactionsWithCalendar()
+        ->resize(1440, 900)
+        ->assertPresent('[data-test="recurring-panel"]')
+        ->assertScript(<<<'JS'
+            (() => {
+                const { width, height } = document.querySelector('[data-test="recurring-panel"] button[aria-current="date"]').getBoundingClientRect();
+
+                return Math.abs(width - height) < 1;
+            })()
+        JS)
+        ->assertNotPresent('[data-test="recurring-panel"][data-slot="card"]')
+        ->assertNoJavascriptErrors();
+});
