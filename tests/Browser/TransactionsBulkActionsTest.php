@@ -61,6 +61,27 @@ it('changes the category of every selected row', function () {
         ->toBe($this->fixture->transport->id);
 });
 
+it('keeps the checkboxes out of sight until a row is pointed at or ticked', function () {
+    $page = visitTransactionsTable();
+    $shown = fn (): array => json_decode($page->script(<<<'JS'
+        JSON.stringify([...document.querySelectorAll('table [role="checkbox"]')]
+            .filter((box) => getComputedStyle(box).opacity === '1')
+            .map((box) => box.closest('tr').innerText.includes('Coffee subscription') ? 'coffee' : 'other'))
+    JS), true);
+
+    $page->assertSee('Coffee subscription');
+    expect($shown())->toBe([]);
+
+    $page->hover('tr:has-text("Coffee subscription") td:last-child');
+    expect($shown())->toBe(['coffee']);
+
+    $page->click('tr:has-text("Coffee subscription") [aria-label="Select row"]')
+        ->hover('[data-testid="transactions-header-actions"]');
+    expect(count($shown()))->toBeGreaterThan(5);
+
+    $page->assertNoJavascriptErrors();
+});
+
 it('extends the selection to every row matching the filters', function () {
     $page = visitTransactionsTable();
 

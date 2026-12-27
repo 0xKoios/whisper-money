@@ -1,4 +1,7 @@
-import { RecurringDirection } from '@/components/recurring/recurring-direction';
+import {
+    directionColor,
+    RecurringDirection,
+} from '@/components/recurring/recurring-direction';
 import { AmountDisplay } from '@/components/ui/amount-display';
 import { Button } from '@/components/ui/button';
 import {
@@ -130,7 +133,7 @@ export function RecurringEntryList({
                                     weight="medium"
                                     className={cn(
                                         'tabular-nums',
-                                        entry.amount > 0 && 'text-success',
+                                        directionColor(entry.amount),
                                     )}
                                 />
                             </span>

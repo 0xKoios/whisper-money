@@ -1,5 +1,8 @@
 import { RecurringCalendar } from '@/components/recurring/recurring-calendar';
-import { RecurringDirection } from '@/components/recurring/recurring-direction';
+import {
+    directionColor,
+    RecurringDirection,
+} from '@/components/recurring/recurring-direction';
 import {
     RecurringEntryList,
     type RecurringSeriesActions,
@@ -55,7 +58,7 @@ function Total({
                     currencyCode={currencyCode}
                     showSign={amount > 0}
                     weight="semibold"
-                    className={cn('tabular-nums', amount > 0 && 'text-success')}
+                    className={cn('tabular-nums', directionColor(amount))}
                 />
             )}
         </div>

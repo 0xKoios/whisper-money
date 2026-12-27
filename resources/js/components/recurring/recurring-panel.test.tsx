@@ -20,9 +20,13 @@ const fetchJson = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/fetch-json', () => ({ fetchJson }));
 vi.mock('@/hooks/use-locale', () => ({ useLocale: () => 'en-GB' }));
 vi.mock('@/components/ui/amount-display', () => ({
-    AmountDisplay: ({ amountInCents }: { amountInCents: number }) => (
-        <span>{amountInCents}</span>
-    ),
+    AmountDisplay: ({
+        amountInCents,
+        className,
+    }: {
+        amountInCents: number;
+        className?: string;
+    }) => <span className={className}>{amountInCents}</span>,
 }));
 
 const actions = {
@@ -304,5 +308,24 @@ describe('RecurringPanel', () => {
         expect(
             screen.getByRole('button', { name: '15 January' }),
         ).toHaveAttribute('aria-current', 'date');
+    });
+
+    it('draws expenses in red and income in green', async () => {
+        answerWith(
+            recurringMonth({
+                month: '2027-01',
+                totals: { income: 4500000, expenses: -751948 },
+                entries: [recurringEntry({ amount: -41900 })],
+            }),
+        );
+        render(<Panel />);
+
+        expect(await screen.findByText('-751948')).toHaveClass(
+            'text-destructive',
+        );
+        expect(screen.getByText('4500000')).toHaveClass('text-success');
+        expect(within(list()).getByText('-41900')).toHaveClass(
+            'text-destructive',
+        );
     });
 });
