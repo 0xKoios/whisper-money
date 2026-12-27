@@ -39,6 +39,7 @@ import {
     useTable,
 } from '@tanstack/react-table';
 import { type VirtualItem, type Virtualizer } from '@tanstack/react-virtual';
+import { ListChecks } from 'lucide-react';
 import {
     type ReactNode,
     type SetStateAction,
@@ -257,6 +258,20 @@ export function TransactionTable({
         onClear: selectOnlyVisible,
     });
 
+    // The checkboxes only come up to edit in bulk. A table without a toolbar
+    // has no button to ask for them, so there they are always up.
+    const [isBulkEditing, setIsBulkEditing] = useState(false);
+    const showsCheckboxes =
+        hideFilters || isBulkEditing || selectionMode.selectedCount > 0;
+    const shownColumns = useMemo(
+        () => ({ ...columnVisibility, select: showsCheckboxes }),
+        [columnVisibility, showsCheckboxes],
+    );
+    const stopBulkEditing = () => {
+        selectionMode.clear();
+        setIsBulkEditing(false);
+    };
+
     const columns = useMemo(() => {
         const allColumns = createTransactionColumns({
             categories,
@@ -311,7 +326,7 @@ export function TransactionTable({
         enableRowSelection: true,
         state: {
             columnFilters,
-            columnVisibility,
+            columnVisibility: shownColumns,
             rowSelection,
         },
     });
@@ -346,7 +361,7 @@ export function TransactionTable({
             categories={categories}
             labels={labels}
             onLabelCreated={handleLabelCreated}
-            onClear={selectionMode.clear}
+            onClear={stopBulkEditing}
             selectionMode={selectionMode}
         />
     );
@@ -380,10 +395,28 @@ export function TransactionTable({
                             })}
                             trailing={
                                 isMobile ? null : (
-                                    <DataTableViewOptions
-                                        table={table}
-                                        iconOnly
-                                    />
+                                    <>
+                                        <Button
+                                            variant={
+                                                showsCheckboxes
+                                                    ? 'secondary'
+                                                    : 'ghost'
+                                            }
+                                            aria-pressed={showsCheckboxes}
+                                            onClick={() =>
+                                                showsCheckboxes
+                                                    ? stopBulkEditing()
+                                                    : setIsBulkEditing(true)
+                                            }
+                                        >
+                                            <ListChecks className="size-4" />
+                                            {__('Bulk edit')}
+                                        </Button>
+                                        <DataTableViewOptions
+                                            table={table}
+                                            iconOnly
+                                        />
+                                    </>
                                 )
                             }
                         />
@@ -405,6 +438,7 @@ export function TransactionTable({
                             rowSelection={rowSelection}
                             daySummaryOf={source.daySummaryOf}
                             selectionMode={selectionMode.forRows}
+                            isBulkEditing={isBulkEditing}
                             listRow={{
                                 categories,
                                 labels,

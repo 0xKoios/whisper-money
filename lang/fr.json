@@ -3778,5 +3778,6 @@
     "Starts at :next of :total. Earlier ones are not added.": "Commence à la :next sur :total. Les précédentes ne sont pas ajoutées.",
     "Transactions already recorded stay. Anything waiting for confirmation is removed.": "Les transactions déjà enregistrées sont conservées. Ce qui attend une confirmation est supprimé.",
     "Could not save. Try again.": "Impossible d’enregistrer. Réessayez.",
-    "Show calendar": "Afficher le calendrier"
+    "Show calendar": "Afficher le calendrier",
+    "Bulk edit": "Modifier en lot"
 }

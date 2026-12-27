@@ -81,6 +81,8 @@ interface ResponsiveTransactionTableProps {
     /** What each day header says about its whole day, loaded rows or not. */
     daySummaryOf: DaySummaryOf;
     selectionMode: RowSelectionMode;
+    /** Rows are being picked, though none may be ticked yet. */
+    isBulkEditing?: boolean;
     listRow: TransactionListRowOptions;
     rowActions: TransactionRowActionHandlers;
     /**
@@ -110,6 +112,7 @@ export function ResponsiveTransactionTable({
     rowSelection,
     daySummaryOf,
     selectionMode,
+    isBulkEditing = false,
     listRow,
     rowActions,
     framedOnPhone = false,
@@ -119,7 +122,8 @@ export function ResponsiveTransactionTable({
     const [containerRef, measuredLayout] =
         useTransactionLayout<HTMLDivElement>();
     const layout = measuredLayout ?? 'table';
-    const selectionActive = Object.keys(rowSelection).length > 0;
+    const selectionActive =
+        isBulkEditing || Object.keys(rowSelection).length > 0;
 
     const dayHeaders = useTransactionDayHeaders({
         table,

@@ -14,7 +14,6 @@ import {
 } from '@/components/ui/tooltip';
 import { useLocale } from '@/hooks/use-locale';
 import { COMPACT_LIST_MUTED_TEXT, DAY_BAND } from '@/lib/compact-list-style';
-import { CHECKBOX_ON_DEMAND } from '@/lib/selection-checkbox-style';
 import { type AppRow, type AppTable } from '@/lib/table-features';
 import {
     type DaySummary,
@@ -217,7 +216,7 @@ export function TransactionDayHeader({
                             allSelected ||
                             (selectedCount > 0 && 'indeterminate')
                         }
-                        className={cn('ml-2', CHECKBOX_ON_DEMAND)}
+                        className="ml-2"
                         onCheckedChange={(value) =>
                             setDaySelected(table, rows, value === true)
                         }

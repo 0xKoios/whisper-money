@@ -18,9 +18,7 @@ import {
     DropdownMenu,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { CHECKBOX_ON_DEMAND } from '@/lib/selection-checkbox-style';
 import { getTransactionRowActions } from '@/lib/transaction-row-actions';
-import { cn } from '@/lib/utils';
 import {
     type Account,
     type Bank,
@@ -101,7 +99,7 @@ export function createTransactionColumns({
                         table.getIsAllPageRowsSelected() ||
                         (table.getIsSomePageRowsSelected() && 'indeterminate')
                     }
-                    className={cn('ml-2', CHECKBOX_ON_DEMAND)}
+                    className="ml-2"
                     onCheckedChange={(value) =>
                         table.toggleAllPageRowsSelected(!!value)
                     }
@@ -112,7 +110,7 @@ export function createTransactionColumns({
             cell: ({ row }) => (
                 <Checkbox
                     checked={row.getIsSelected()}
-                    className={cn('ml-2', CHECKBOX_ON_DEMAND)}
+                    className="ml-2"
                     onCheckedChange={(value) => row.toggleSelected(!!value)}
                     onClick={(e) => e.stopPropagation()}
                     aria-label={__('Select row')}

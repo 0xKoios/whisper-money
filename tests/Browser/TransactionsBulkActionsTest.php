@@ -37,7 +37,7 @@ function seedGroceriesRule(TransactionsPageFixture $fixture): AutomationRule
 }
 
 it('changes the category of every selected row', function () {
-    $page = visitTransactionsTable();
+    $page = visitTransactionsTable()->click('Bulk edit');
 
     $page->assertSee('Weekly groceries market')
         ->click('tr:has-text("Weekly groceries market") [aria-label="Select row"]')
@@ -61,29 +61,38 @@ it('changes the category of every selected row', function () {
         ->toBe($this->fixture->transport->id);
 });
 
-it('keeps the checkboxes out of sight until a row is pointed at or ticked', function () {
+it('shows checkboxes only while editing in bulk', function () {
     $page = visitTransactionsTable();
-    $shown = fn (): array => json_decode($page->script(<<<'JS'
-        JSON.stringify([...document.querySelectorAll('table [role="checkbox"]')]
-            .filter((box) => getComputedStyle(box).opacity === '1')
-            .map((box) => box.closest('tr').innerText.includes('Coffee subscription') ? 'coffee' : 'other'))
-    JS), true);
 
-    $page->assertSee('Coffee subscription');
-    expect($shown())->toBe([]);
+    $page->assertSee('Coffee subscription')
+        ->assertNotPresent('table [role="checkbox"]')
+        ->click('Bulk edit')
+        ->assertPresent('button[aria-pressed="true"]:has-text("Bulk edit")')
+        ->click('tr:has-text("Coffee subscription") [aria-label="Select row"]')
+        ->assertSeeIn('[data-testid="bulk-selected-count"]', '1')
+        ->keys('tr:has-text("Coffee subscription") [aria-label="Select row"]', 'Escape')
+        ->assertMissing('table [role="checkbox"]')
+        ->click('Bulk edit')
+        ->assertPresent('table [role="checkbox"][data-state="unchecked"]')
+        ->assertNotPresent('table [role="checkbox"][data-state="checked"]')
+        ->click('Bulk edit')
+        ->assertMissing('table [role="checkbox"]')
+        ->assertNoJavascriptErrors();
+});
 
-    $page->hover('tr:has-text("Coffee subscription") td:last-child');
-    expect($shown())->toBe(['coffee']);
+it('picks rows by clicking them in the compact list while editing in bulk', function () {
+    $page = visit('/transactions')->resize(1440, 900);
 
-    $page->click('tr:has-text("Coffee subscription") [aria-label="Select row"]')
-        ->hover('[data-testid="transactions-header-actions"]');
-    expect(count($shown()))->toBeGreaterThan(5);
-
-    $page->assertNoJavascriptErrors();
+    $page->click('Bulk edit')
+        ->click('[data-testid="transaction-list-row"]:has-text("Coffee subscription")')
+        ->click('[data-testid="transaction-list-row"]:has-text("Weekly groceries market")')
+        ->assertSeeIn('[data-testid="bulk-selected-count"]', '2')
+        ->assertNotPresent('[role="dialog"]')
+        ->assertNoJavascriptErrors();
 });
 
 it('extends the selection to every row matching the filters', function () {
-    $page = visitTransactionsTable();
+    $page = visitTransactionsTable()->click('Bulk edit');
 
     $page->assertSee('Weekly groceries market')
         ->click('tr:has-text("Weekly groceries market") [aria-label="Select row"]')
@@ -102,7 +111,7 @@ it('extends the selection to every row matching the filters', function () {
 });
 
 it('adds a label to the selection and clears it from the rows without a reload', function () {
-    $page = visitTransactionsTable();
+    $page = visitTransactionsTable()->click('Bulk edit');
 
     $page->assertSee('Weekly groceries market')
         ->click('tr:has-text("Weekly groceries market") [aria-label="Select row"]')
@@ -144,6 +153,7 @@ it('writes one note on the selection, replacing theirs, and removes it again wit
 
     $page->navigate('/transactions')
         ->assertSee('Old note')
+        ->click('Bulk edit')
         ->click('tr:has-text("Weekly groceries market") [aria-label="Select row"]')
         ->click('tr:has-text("Coffee subscription") [aria-label="Select row"]')
         ->click('[data-testid="bulk-note-trigger"]')
@@ -174,7 +184,7 @@ it('writes one note on the selection, replacing theirs, and removes it again wit
 });
 
 it('deletes the selected rows through the confirmation dialog', function () {
-    $page = visitTransactionsTable();
+    $page = visitTransactionsTable()->click('Bulk edit');
 
     $page->assertSee('Weekly groceries market')
         ->click('tr:has-text("Weekly groceries market") [aria-label="Select row"]')
@@ -198,7 +208,7 @@ it('deletes the selected rows through the confirmation dialog', function () {
 it('runs the automation rules again over the selection', function () {
     seedGroceriesRule($this->fixture);
 
-    $page = visitTransactionsTable();
+    $page = visitTransactionsTable()->click('Bulk edit');
 
     $page->assertSee('Weekly groceries market')
         ->click('tr:has-text("Weekly groceries market") [aria-label="Select row"]')
@@ -216,7 +226,7 @@ it('runs the automation rules again over the selection', function () {
 });
 
 it('drives the selection from the keyboard', function () {
-    $page = visitTransactionsTable();
+    $page = visitTransactionsTable()->click('Bulk edit');
 
     $page->assertSee('Weekly groceries market')
         ->click('tr:has-text("Weekly groceries market") [aria-label="Select row"]')
@@ -248,7 +258,7 @@ it('drives the selection from the keyboard', function () {
 it('runs the automation rules again for a single row from its actions menu', function () {
     seedGroceriesRule($this->fixture);
 
-    $page = visitTransactionsTable();
+    $page = visitTransactionsTable()->click('Bulk edit');
 
     $page->assertSee('Weekly groceries market')
         ->click('tr:has-text("Weekly groceries market") button:has-text("Open menu")')
