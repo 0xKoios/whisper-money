@@ -13,11 +13,18 @@ class RecurringPauseController extends Controller
 {
     use AuthorizesRequests;
 
-    public function store(RecurringTransaction $recurringTransaction): Response
+    /**
+     * Pause from the next date on; what fell due before it is still recorded.
+     */
+    public function store(RecurringTransaction $recurringTransaction, RecurringRecorder $recorder): Response
     {
         $this->authorize('update', $recurringTransaction);
 
-        $recurringTransaction->update(['paused_at' => now(), 'pause_reason' => null]);
+        $recorder->recordDue($recurringTransaction);
+
+        if (! $recurringTransaction->refresh()->isPaused()) {
+            $recurringTransaction->update(['paused_at' => now(), 'pause_reason' => null]);
+        }
 
         return response()->noContent();
     }
@@ -36,7 +43,9 @@ class RecurringPauseController extends Controller
 
         $today = $recurringTransaction->user->localToday()->toDateString();
 
-        while (($dueOn = $recurringTransaction->nextDueOn()) !== null && $dueOn < $today) {
+        // Only a pause leaves dates out: resumed in another tab already, the
+        // ones that fell due since are still to be recorded.
+        while ($recurringTransaction->isPaused() && ($dueOn = $recurringTransaction->nextDueOn()) !== null && $dueOn < $today) {
             $recurringTransaction->next_period++;
         }
 

@@ -47,6 +47,10 @@ class SaveRecurringTransactionRequest extends FormRequest
             'installments_total' => ['exclude_unless:ends,installments', 'required', 'integer', 'min:1', 'max:'.self::MAX_INSTALLMENTS],
             'next_installment' => ['exclude_unless:ends,installments', 'required', 'integer', 'min:1', 'lte:installments_total'],
             'ask_amount' => ['required', 'boolean'],
+            // What the form opened with, to tell a value the user changed from
+            // one that only went out of date while it was open.
+            'loaded_next_due_on' => ['nullable', 'date_format:Y-m-d'],
+            'loaded_next_installment' => ['nullable', 'integer'],
         ];
     }
 
@@ -70,15 +74,18 @@ class SaveRecurringTransactionRequest extends FormRequest
     }
 
     /**
-     * What to store. The dates start again from a new anchor only when the
-     * schedule changed: keeping the old one is what brings a payment on the
-     * 31st back after a shorter month.
+     * What to store, given the series as it is now when editing one. The dates
+     * start again from a new anchor only when the schedule changed: keeping
+     * the old one is what brings a payment on the 31st back after a shorter
+     * month. A next date or installment the user left alone stays where the
+     * series has got to since the form was opened.
      *
      * @return array<string, mixed>
      */
-    public function attributesToSave(): array
+    public function attributesToSave(?RecurringTransaction $current = null): array
     {
         $amount = $this->integer('amount');
+        $nextDueOn = $this->keepsNextDate() ? $current?->nextDueOn() : null;
 
         return [
             'account_id' => $this->account()->id,
@@ -90,17 +97,26 @@ class SaveRecurringTransactionRequest extends FormRequest
             'frequency' => $this->validated('frequency'),
             'ends_on' => $this->validated('ends_on'),
             'installments_total' => $this->validated('installments_total'),
-            'next_installment' => $this->validated('next_installment'),
+            'next_installment' => $this->keepsInstallment() ? $current?->next_installment : $this->validated('next_installment'),
             'ask_amount' => $this->boolean('ask_amount'),
-            ...($this->keepsNextDate() && $this->series()?->frequency->value === $this->validated('frequency')
+            ...($this->keepsNextDate() && $current?->frequency->value === $this->validated('frequency')
                 ? []
-                : ['anchor_date' => $this->validated('next_due_on'), 'next_period' => 0]),
+                : ['anchor_date' => $nextDueOn ?? $this->validated('next_due_on'), 'next_period' => 0]),
         ];
     }
 
     private function keepsNextDate(): bool
     {
-        return $this->series()?->nextDueOn() === $this->input('next_due_on');
+        $loaded = $this->input('loaded_next_due_on') ?? $this->series()?->nextDueOn();
+
+        return $this->series() !== null && $loaded === $this->input('next_due_on');
+    }
+
+    private function keepsInstallment(): bool
+    {
+        $loaded = $this->input('loaded_next_installment') ?? $this->series()?->next_installment;
+
+        return $this->series() !== null && $loaded !== null && (int) $loaded === (int) $this->validated('next_installment');
     }
 
     private function series(): ?RecurringTransaction

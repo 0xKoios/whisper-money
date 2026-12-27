@@ -82,6 +82,8 @@ interface Props {
     hasAiConsent: boolean;
     aiConsentPromptDismissed: boolean;
     lastVisitAt: string | null;
+    /** The user's own day, `YYYY-MM-DD`. */
+    today: string;
     /**
      * Deferred: the charges the "Recurring charges" panel lists and the rows
      * it marks.
@@ -102,6 +104,7 @@ export default function Transactions({
     hasAiConsent,
     aiConsentPromptDismissed,
     lastVisitAt,
+    today,
     recurringCharges,
 }: Props) {
     const locale = useLocale();
@@ -120,6 +123,7 @@ export default function Transactions({
         reloadRows: refreshTransactions,
         otherMarkOf: recurring.markOf,
         compact: isMobile,
+        today,
     });
     const ai = useAiCategorizationConsent({
         rows: allTransactions,

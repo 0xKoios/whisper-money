@@ -192,7 +192,12 @@ describe('RecurringFormDialog', () => {
         expect(sent[0]).toMatchObject({
             method: 'patch',
             url: '/recurring-transactions/phone',
-            data: { amount: 300000, ends: 'installments' },
+            data: {
+                amount: 300000,
+                ends: 'installments',
+                loaded_next_due_on: '2027-02-05',
+                loaded_next_installment: 5,
+            },
         });
     });
 

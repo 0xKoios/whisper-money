@@ -4,6 +4,7 @@ namespace App\Services\Recurring;
 
 use App\Enums\RecurringOccurrenceStatus;
 use App\Events\TransactionCreated;
+use App\Models\Account;
 use App\Models\RecurringOccurrence;
 use App\Models\RecurringTransaction;
 use App\Models\Transaction;
@@ -44,19 +45,20 @@ class RecurringRecorder
      * Write the transaction of one due date and mark it recorded. The caller
      * holds the database transaction and has checked the account.
      */
-    public function writeTransaction(RecurringTransaction $series, RecurringOccurrence $occurrence, int $amount): Transaction
+    public function writeTransaction(RecurringOccurrence $occurrence, Account $account, int $amount): Transaction
     {
+        $user = $occurrence->recurringTransaction->user;
         $written = $this->writer->create(
-            $series->user,
-            $series->account->space ?? $series->user->activeSpace(),
-            $series->account,
+            $user,
+            $account->space ?? $user->activeSpace(),
+            $account,
             [
-                'description' => $series->entryName($occurrence->installment),
+                'description' => $occurrence->name,
                 'amount' => $amount,
                 'transaction_date' => $occurrence->due_on->toDateString(),
                 // Null when the category was deleted since.
-                'category_id' => $series->category?->id,
-                'notes' => $series->notes,
+                'category_id' => $occurrence->category?->id,
+                'notes' => $occurrence->notes,
             ],
             labelIds: [],
             updateBalance: true,
@@ -118,11 +120,16 @@ class RecurringRecorder
         $occurrence = $series->occurrences()->create([
             'due_on' => $dueOn,
             'installment' => $series->next_installment,
+            'name' => $series->entryName($series->next_installment),
+            'amount' => $series->amount,
+            'account_id' => $series->account_id,
+            'category_id' => $series->category_id,
+            'notes' => $series->notes,
             'status' => RecurringOccurrenceStatus::Waiting,
         ]);
 
         if (! $series->ask_amount) {
-            $this->writeTransaction($series, $occurrence, $series->amount);
+            $this->writeTransaction($occurrence, $series->account, $series->amount);
         }
 
         $series->update([

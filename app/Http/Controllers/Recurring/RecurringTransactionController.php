@@ -43,15 +43,26 @@ class RecurringTransactionController extends Controller
     {
         $this->authorize('update', $recurringTransaction);
 
-        $recurringTransaction->update($request->attributesToSave());
+        // What already fell due is recorded as it was, before the change. In an
+        // account that is gone it cannot be, and goes to the new one.
+        if ($recurringTransaction->account?->acceptsManualMovements()) {
+            $recorder->recordDue($recurringTransaction);
+        }
+
+        DB::transaction(function () use ($request, $recurringTransaction): void {
+            $current = RecurringTransaction::query()->lockForUpdate()->findOrFail($recurringTransaction->id);
+            $current->update($request->attributesToSave($current));
+        });
         $recorder->recordDue($recurringTransaction);
 
         return response()->json(['id' => $recurringTransaction->id]);
     }
 
-    public function destroy(RecurringTransaction $recurringTransaction): Response
+    public function destroy(RecurringTransaction $recurringTransaction, RecurringRecorder $recorder): Response
     {
         $this->authorize('delete', $recurringTransaction);
+
+        $recorder->recordDue($recurringTransaction);
 
         DB::transaction(function () use ($recurringTransaction): void {
             $recurringTransaction->occurrences()->where('status', RecurringOccurrenceStatus::Waiting)->delete();

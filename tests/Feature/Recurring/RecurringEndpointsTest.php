@@ -179,9 +179,10 @@ it('saves a paused series whose next date has passed', function () {
 });
 
 it('pauses', function () {
-    $netflix = ($this->series)();
+    $netflix = ($this->series)(['anchor_date' => '2027-01-20']);
 
     $this->postJson(route('recurring-transactions.pause', $netflix))->assertNoContent();
+    $this->travelTo('2027-01-25 05:00:00');
     $this->artisan('recurring:record');
 
     expect($netflix->refresh()->isPaused())->toBeTrue()
@@ -281,4 +282,128 @@ it('shares how many wait', function () {
     $this->get(route('transactions.index'))->assertInertia(fn (AssertableInertia $page) => $page->where('recurringWaitingCount', 2));
     $this->actingAs(User::factory()->onboarded()->create())->get(route('transactions.index'))
         ->assertInertia(fn (AssertableInertia $page) => $page->where('recurringWaitingCount', 0));
+});
+
+/** What the form sends back for a series it loaded when it was at `$next`. */
+function loadedAt(string $next, ?int $installment = null, array $changes = []): array
+{
+    return [
+        'next_due_on' => $next,
+        'loaded_next_due_on' => $next,
+        'next_installment' => $installment,
+        'loaded_next_installment' => $installment,
+        ...$changes,
+    ];
+}
+
+it('does not repeat an installment recorded since the form was opened', function () {
+    $series = ($this->series)(['name' => 'iPhone', 'anchor_date' => '2027-01-15', 'installments_total' => 5, 'next_installment' => 4]);
+    $this->artisan('recurring:record');
+
+    $this->patchJson(route('recurring-transactions.update', $series), ($this->payload)(loadedAt('2027-01-15', 4, [
+        'name' => 'iPhone', 'notes' => 'New note', 'ends' => 'installments', 'installments_total' => 5,
+    ])))->assertOk();
+    $this->travelTo('2027-06-01 05:00:00');
+    $this->artisan('recurring:record');
+
+    expect($series->refresh()->notes)->toBe('New note')
+        ->and(Transaction::query()->orderBy('transaction_date')->pluck('description')->all())->toBe(['iPhone (4/5)', 'iPhone (5/5)']);
+});
+
+it('keeps the 31st when saved from a form opened before the last payment', function () {
+    $this->travelTo('2027-02-28 05:00:00');
+    $series = ($this->series)(['anchor_date' => '2027-01-31', 'next_period' => 1]);
+    $this->artisan('recurring:record');
+
+    $this->patchJson(route('recurring-transactions.update', $series), ($this->payload)(loadedAt('2027-02-28')))->assertOk();
+
+    expect($series->refresh()->nextDueOn())->toBe('2027-03-31');
+});
+
+it('still takes a new date from a form opened before the last payment', function () {
+    $series = ($this->series)(['anchor_date' => '2027-01-15', 'installments_total' => 5, 'next_installment' => 4]);
+    $this->artisan('recurring:record');
+
+    $this->patchJson(route('recurring-transactions.update', $series), ($this->payload)(loadedAt('2027-01-15', 4, [
+        'next_due_on' => '2027-02-20', 'ends' => 'installments', 'installments_total' => 5,
+    ])))->assertOk();
+
+    expect($series->refresh()->nextDueOn())->toBe('2027-02-20')
+        ->and($series->next_installment)->toBe(5);
+});
+
+it('first records, as it was, what fell due while the computer was off', function (Closure $request) {
+    $series = ($this->series)(['anchor_date' => '2027-01-12']);
+
+    $request->call($this, $series)->assertSuccessful();
+
+    expect(Transaction::query()->sole())
+        ->amount->toBe(-41900)
+        ->transaction_date->toDateString()->toBe('2027-01-12');
+})->with([
+    'pause' => [fn (RecurringTransaction $series) => $this->postJson(route('recurring-transactions.pause', $series))],
+    'delete' => [fn (RecurringTransaction $series) => $this->deleteJson(route('recurring-transactions.destroy', $series))],
+    'new amount' => [fn (RecurringTransaction $series) => $this->patchJson(route('recurring-transactions.update', $series), ($this->payload)(loadedAt('2027-01-12', null, ['amount' => 99900])))],
+    'new date' => [fn (RecurringTransaction $series) => $this->patchJson(route('recurring-transactions.update', $series), ($this->payload)(['next_due_on' => '2027-02-20', 'loaded_next_due_on' => '2027-01-12']))],
+    'resume, from a tab where it was still paused' => [fn (RecurringTransaction $series) => $this->deleteJson(route('recurring-transactions.resume', $series))],
+]);
+
+it('records what fell due in the new account when the old one is gone', function () {
+    $series = ($this->series)(['anchor_date' => '2027-01-12']);
+    $new = Account::factory()->create(['user_id' => $this->user->id, 'type' => AccountType::Checking, 'currency_code' => 'THB']);
+    $this->account->delete();
+
+    $this->patchJson(route('recurring-transactions.update', $series), ($this->payload)(loadedAt('2027-01-12', null, ['account_id' => $new->id])))->assertOk();
+
+    expect(Transaction::query()->sole()->account_id)->toBe($new->id)
+        ->and($series->refresh()->isPaused())->toBeFalse();
+});
+
+it('leaves a waiting date as it was when the series is edited', function () {
+    $series = ($this->series)(['name' => 'ChatGPT', 'amount' => -70000, 'ask_amount' => true, 'anchor_date' => '2027-01-15']);
+    $this->artisan('recurring:record');
+    $dollars = Account::factory()->create(['user_id' => $this->user->id, 'type' => AccountType::CreditCard, 'currency_code' => 'USD']);
+
+    $this->patchJson(route('recurring-transactions.update', $series), ($this->payload)(loadedAt('2027-02-15', null, [
+        'type' => 'income', 'name' => 'Refund', 'amount' => 2000, 'account_id' => $dollars->id, 'ask_amount' => true,
+    ])))->assertOk();
+    $this->getJson(route('recurring-transactions.index', ['month' => '2027-01']))
+        ->assertJsonPath('waiting.0.name', 'ChatGPT')
+        ->assertJsonPath('waiting.0.amount', -70000)
+        ->assertJsonPath('waiting.0.currencyCode', 'THB');
+    $this->postJson(route('recurring-occurrences.confirm', RecurringOccurrence::query()->sole()), ['amount' => 71250])->assertOk();
+
+    expect(Transaction::query()->sole())
+        ->description->toBe('ChatGPT')
+        ->amount->toBe(-71250)
+        ->currency_code->toBe('THB')
+        ->account_id->toBe($this->account->id)
+        ->and($series->refresh()->amount)->toBe(2000);
+});
+
+it('confirms in the account the series moved to when the old one is gone', function () {
+    $series = ($this->series)(['ask_amount' => true, 'anchor_date' => '2027-01-15']);
+    $this->artisan('recurring:record');
+    $new = Account::factory()->create(['user_id' => $this->user->id, 'type' => AccountType::Checking, 'currency_code' => 'THB']);
+    $series->update(['account_id' => $new->id]);
+    $this->account->delete();
+
+    $this->postJson(route('recurring-occurrences.confirm', RecurringOccurrence::query()->sole()), ['amount' => 41900])->assertOk();
+
+    expect(Transaction::query()->sole()->account_id)->toBe($new->id);
+});
+
+it('suggests the amount just confirmed for the dates that wait after it', function () {
+    $series = ($this->series)(['ask_amount' => true, 'anchor_date' => '2026-12-15']);
+    $this->artisan('recurring:record');
+
+    $this->postJson(route('recurring-occurrences.confirm', $series->occurrences()->orderBy('due_on')->first()), ['amount' => 50000])->assertOk();
+
+    $this->getJson(route('recurring-transactions.index', ['month' => '2027-01']))->assertJsonPath('waiting.0.amount', -50000);
+});
+
+it('tells the page the user\'s own day', function () {
+    $this->travelTo('2027-01-31 18:00:00');
+
+    $this->get(route('transactions.index'))->assertInertia(fn (AssertableInertia $page) => $page->where('today', '2027-02-01'));
 });

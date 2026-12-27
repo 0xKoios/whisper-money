@@ -39,6 +39,13 @@ return new class extends Migration
             $table->foreignUuid('recurring_transaction_id')->constrained()->cascadeOnDelete();
             $table->date('due_on');
             $table->unsignedSmallInteger('installment')->nullable();
+            // The series as it was on that date: editing it later leaves the
+            // dates that wait alone.
+            $table->string('name');
+            $table->bigInteger('amount');
+            $table->foreignUuid('account_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignUuid('category_id')->nullable()->constrained()->nullOnDelete();
+            $table->text('notes')->nullable();
             $table->string('status')->index();
             $table->foreignUuid('transaction_id')->nullable()->constrained()->nullOnDelete();
             $table->timestamps();

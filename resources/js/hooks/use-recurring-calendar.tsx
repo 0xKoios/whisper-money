@@ -55,6 +55,7 @@ export function useRecurringCalendar({
     reloadRows,
     otherMarkOf,
     compact,
+    today,
 }: {
     accounts: Account[];
     categories: Category[];
@@ -63,8 +64,9 @@ export function useRecurringCalendar({
     otherMarkOf: (transaction: ServerTransaction) => ReactNode;
     /** An icon button to show the calendar, as the page's are on a phone. */
     compact: boolean;
+    today: string;
 }) {
-    const recurring = useRecurringTransactions();
+    const recurring = useRecurringTransactions(today);
     const [visible, setVisible] = useRecurringPanelVisibility();
     const [form, setForm] = useState<{ series: RecurringSeries | null }>();
     const [deleting, setDeleting] = useState<RecurringSeries | null>(null);

@@ -35,7 +35,10 @@ const actions = {
 
 function Panel() {
     return (
-        <RecurringPanel recurring={useRecurringTransactions()} {...actions} />
+        <RecurringPanel
+            recurring={useRecurringTransactions('2027-01-15')}
+            {...actions}
+        />
     );
 }
 
@@ -288,5 +291,18 @@ describe('RecurringPanel', () => {
         expect(actions.onAdd).toHaveBeenCalled();
         expect(actions.onHide).toHaveBeenCalled();
         await screen.findByText('Nothing recurring here.');
+    });
+
+    it('goes by the day it is given, not by this clock', () => {
+        vi.setSystemTime(new Date(2027, 1, 1, 0, 30));
+        fetchJson.mockReturnValue(new Promise(() => {}));
+        render(<Panel />);
+
+        expect(
+            screen.getByRole('heading', { name: 'January 2027' }),
+        ).toBeInTheDocument();
+        expect(
+            screen.getByRole('button', { name: '15 January' }),
+        ).toHaveAttribute('aria-current', 'date');
     });
 });

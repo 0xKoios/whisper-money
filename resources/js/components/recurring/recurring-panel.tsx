@@ -22,12 +22,7 @@ import {
     type RecurringMonthData,
     type RecurringSeries,
 } from '@/types/recurring';
-import {
-    formatDate,
-    formatMonthYear,
-    toLocalDate,
-    todayDateString,
-} from '@/utils/date';
+import { formatDate, formatMonthYear, toLocalDate } from '@/utils/date';
 import { __ } from '@/utils/i18n';
 import { ChevronLeft, ChevronRight, PanelRightClose, Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -172,10 +167,9 @@ export function RecurringPanel({
     onAdd: () => void;
     onHide: () => void;
 } & RecurringSeriesActions) {
-    const { month, setMonth, data, status, reload } = recurring;
+    const { month, today, setMonth, data, status, reload } = recurring;
     const locale = useLocale();
     const [selected, setSelected] = useState<string | null>(null);
-    const today = data?.today ?? todayDateString();
     const thisMonth = today.slice(0, 7);
     // Another month's payments are never drawn under this one's name.
     const shown = data?.month === month ? data : null;

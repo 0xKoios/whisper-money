@@ -61,6 +61,9 @@ interface FormData {
     installments_total: number | null;
     next_installment: number | null;
     ask_amount: boolean;
+    /** Where the series was when the form opened; it may move on meanwhile. */
+    loaded_next_due_on: string | null;
+    loaded_next_installment: number | null;
     [key: string]: string | number | boolean | null;
 }
 
@@ -91,6 +94,8 @@ function initialData(
             installments_total: null,
             next_installment: 1,
             ask_amount: false,
+            loaded_next_due_on: null,
+            loaded_next_installment: null,
         };
     }
 
@@ -108,6 +113,8 @@ function initialData(
         installments_total: series.installmentsTotal,
         next_installment: series.nextInstallment ?? 1,
         ask_amount: series.askAmount,
+        loaded_next_due_on: series.nextDueOn,
+        loaded_next_installment: series.nextInstallment,
     };
 }
 

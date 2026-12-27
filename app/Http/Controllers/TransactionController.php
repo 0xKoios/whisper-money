@@ -129,6 +129,7 @@ class TransactionController extends Controller
             'hasAiConsent' => $user->hasActiveAiConsent(),
             'aiConsentPromptDismissed' => $user->hasDismissedAiConsentPrompt(),
             'lastVisitAt' => $lastVisitAt?->toISOString(),
+            'today' => $user->localToday()->toDateString(),
             // The "Recurring charges" panel, after the rows: it runs the
             // forecast's recurring detector live, and once per visit to the
             // page, since changing the filters does not change the charges (a

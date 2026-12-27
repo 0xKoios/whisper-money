@@ -1,12 +1,13 @@
 import { index } from '@/actions/App/Http/Controllers/Recurring/RecurringTransactionController';
 import { fetchJson } from '@/lib/fetch-json';
 import { type RecurringMonthData } from '@/types/recurring';
-import { todayDateString } from '@/utils/date';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface RecurringTransactionsState {
     /** The month being looked at, `YYYY-MM`. */
     month: string;
+    /** The user's own day, as the server knows it. */
+    today: string;
     setMonth: (month: string) => void;
     /** The last answer: another month's until the one asked for arrives. */
     data: RecurringMonthData | null;
@@ -16,10 +17,13 @@ export interface RecurringTransactionsState {
 
 /**
  * The recurring transactions of one month at a time, and every date that
- * waits for its amount.
+ * waits for its amount. Starts on the month of `initialToday`, the server's
+ * own reading of the day: the clock here may be on another date.
  */
-export function useRecurringTransactions(): RecurringTransactionsState {
-    const [month, setMonth] = useState(() => todayDateString().slice(0, 7));
+export function useRecurringTransactions(
+    initialToday: string,
+): RecurringTransactionsState {
+    const [month, setMonth] = useState(() => initialToday.slice(0, 7));
     const [data, setData] = useState<RecurringMonthData | null>(null);
     const [status, setStatus] =
         useState<RecurringTransactionsState['status']>('loading');
@@ -50,5 +54,12 @@ export function useRecurringTransactions(): RecurringTransactionsState {
         void reload();
     }, [reload]);
 
-    return { month, setMonth, data, status, reload };
+    return {
+        month,
+        today: data?.today ?? initialToday,
+        setMonth,
+        data,
+        status,
+        reload,
+    };
 }

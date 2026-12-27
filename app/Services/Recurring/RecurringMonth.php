@@ -101,7 +101,9 @@ class RecurringMonth
             ->whereBetween('due_on', [$start->toDateString(), $start->endOfMonth()->toDateString()])
             ->whereIn('status', [RecurringOccurrenceStatus::Waiting, RecurringOccurrenceStatus::Recorded])
             ->with([
-                'recurringTransaction.category',
+                'recurringTransaction',
+                'account',
+                'category',
                 'transaction' => fn (Relation $transaction) => $transaction->withExists('splits')->with('category'),
             ])
             ->get()
@@ -118,7 +120,7 @@ class RecurringMonth
     {
         return $this->occurrencesOf($user)
             ->where('status', RecurringOccurrenceStatus::Waiting)
-            ->with('recurringTransaction.category')
+            ->with(['recurringTransaction', 'account', 'category'])
             ->orderBy('due_on')
             ->get()
             ->map($this->waitingEntry(...))
@@ -162,9 +164,14 @@ class RecurringMonth
     private function waitingEntry(RecurringOccurrence $occurrence): array
     {
         return [
-            ...$this->entry($occurrence->recurringTransaction, $occurrence->due_on->toDateString(), $occurrence->installment),
             'id' => $occurrence->id,
+            'seriesId' => $occurrence->recurring_transaction_id,
+            'name' => $occurrence->name,
+            'dueOn' => $occurrence->due_on->toDateString(),
+            'amount' => $occurrence->amount,
+            'currencyCode' => $occurrence->account->currency_code ?? $occurrence->recurringTransaction->currency_code,
             'status' => RecurringOccurrenceStatus::Waiting->value,
+            'categoryName' => $occurrence->category?->name,
         ];
     }
 
