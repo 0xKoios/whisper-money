@@ -22,6 +22,10 @@ Schedule::command('savings-goals:generate-periods')->hourly()->withoutOverlappin
 // transactions to forecast occurrences. Only users with the Forecast flag are
 // read, and every step is idempotent.
 Schedule::command('forecast:refresh')->hourly()->withoutOverlapping(60);
+// Hourly for the same reason: a payment is due at its owner's midnight. It also
+// catches up on whatever fell due while the app was off. Every run is
+// idempotent: a due date is handled once.
+Schedule::command('recurring:record')->hourly()->withoutOverlapping(60);
 // The press account keeps itself alive: every reset re-derives its 12 months of
 // transactions and balances from today, so a journalist who logs in months after
 // the press round still lands on current data. It also provisions the account on
