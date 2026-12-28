@@ -388,6 +388,9 @@ compose only the parts you need.
 - `AppLayout` (`layouts/app-layout.tsx`): every signed-in app page. Sidebar,
   header with breadcrumbs, and the page content. Pass `breadcrumbs`. Wrap your
   content in `mx-auto flex w-full max-w-page flex-col gap-6 p-4`.
+  The sidebar's toggle sits beside its logo. Collapsed, the sidebar opens over
+  the page while the mouse is on it, and the toggle pins it.
+  Its right edge can be dragged from 208 to 400px; a double click resets it.
 - `SettingsLayout` (`layouts/settings/layout.tsx`): settings pages, inside
   `AppLayout`. It renders the one `PageHeader` ("Settings"); each settings
   section starts with `HeadingSmall`.

@@ -15,9 +15,12 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    SidebarResizeHandle,
+    SidebarTrigger,
     useSidebar,
 } from '@/components/ui/sidebar';
 import { useWebHaptics } from '@/hooks/use-web-haptics';
+import { cn } from '@/lib/utils';
 import {
     footerNavItems,
     getMainNavItems,
@@ -90,12 +93,26 @@ export function AppSidebar() {
             <Sidebar collapsible="icon" variant="inset">
                 <SidebarHeader>
                     <SidebarMenu>
-                        <SidebarMenuItem>
-                            <SidebarMenuButton size="lg" asChild>
+                        <SidebarMenuItem className="flex items-center gap-1 group-data-[collapsible=icon]:flex-col">
+                            <SidebarMenuButton
+                                size="lg"
+                                className="min-w-0 flex-1 group-data-[collapsible=icon]:flex-none"
+                                asChild
+                            >
                                 <Link href={dashboard()} prefetch>
                                     <AppLogo />
                                 </Link>
                             </SidebarMenuButton>
+                            {/* On the icon rail a mouse opens the sidebar by
+                                hovering, so the toggle shows only for touch
+                                and when the keyboard reaches it. */}
+                            <SidebarTrigger
+                                className={cn(
+                                    'shrink-0',
+                                    collapsed &&
+                                        '[@media(hover:hover)]:not-focus-visible:sr-only',
+                                )}
+                            />
                         </SidebarMenuItem>
                     </SidebarMenu>
                 </SidebarHeader>
@@ -118,6 +135,7 @@ export function AppSidebar() {
                         />
                     </div>
                 </SidebarFooter>
+                <SidebarResizeHandle />
             </Sidebar>
         </>
     );

@@ -1,9 +1,16 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { VariantProps, cva } from "class-variance-authority"
-import { PanelLeftIcon } from "lucide-react"
+import { PanelLeftIcon, PanelLeftOpenIcon } from "lucide-react"
 
 import { useIsMobile } from "@/hooks/use-mobile"
+import { useSidebarPeek, useSidebarPeekState } from "@/hooks/use-sidebar-peek"
+import {
+  SIDEBAR_MAX_WIDTH,
+  SIDEBAR_MIN_WIDTH,
+  useSidebarResize,
+  useSidebarWidth,
+} from "@/hooks/use-sidebar-width"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -25,12 +32,12 @@ import {
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
-const SIDEBAR_WIDTH = "16rem"
 const SIDEBAR_WIDTH_MOBILE = "18rem"
 const SIDEBAR_WIDTH_ICON = "3rem"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
 
 type SidebarContext = {
+  /** What is on screen: a sidebar peeking over the page is "expanded". */
   state: "expanded" | "collapsed"
   open: boolean
   setOpen: (open: boolean) => void
@@ -38,6 +45,12 @@ type SidebarContext = {
   setOpenMobile: (open: boolean) => void
   isMobile: boolean
   toggleSidebar: () => void
+  /** Collapsed, but open over the page while the mouse is on it. */
+  peeking: boolean
+  setPeeking: (peeking: boolean) => void
+  width: number
+  setWidth: (width: number) => void
+  setResizing: (resizing: boolean) => void
 }
 
 const SidebarContext = React.createContext<SidebarContext | null>(null)
@@ -71,6 +84,8 @@ function SidebarProvider({
   // We use openProp and setOpenProp for control from outside the component.
   const [_open, _setOpen] = React.useState(defaultOpen)
   const open = openProp ?? _open
+  const { peeking, setPeeking } = useSidebarPeekState(open)
+  const { width, setWidth, resizing, setResizing } = useSidebarWidth()
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
       const openState = typeof value === "function" ? value(open) : value
@@ -88,8 +103,9 @@ function SidebarProvider({
 
   // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
+    setPeeking(false)
     return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open)
-  }, [isMobile, setOpen, setOpenMobile])
+  }, [isMobile, setOpen, setOpenMobile, setPeeking])
 
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
@@ -109,7 +125,7 @@ function SidebarProvider({
 
   // We add a state so that we can do data-state="expanded" or "collapsed".
   // This makes it easier to style the sidebar with Tailwind classes.
-  const state = open ? "expanded" : "collapsed"
+  const state = open || peeking ? "expanded" : "collapsed"
 
   const contextValue = React.useMemo<SidebarContext>(
     () => ({
@@ -120,8 +136,13 @@ function SidebarProvider({
       openMobile,
       setOpenMobile,
       toggleSidebar,
+      peeking,
+      setPeeking,
+      width,
+      setWidth,
+      setResizing,
     }),
-    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
+    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar, peeking, setPeeking, width, setWidth, setResizing]
   )
 
   return (
@@ -129,9 +150,10 @@ function SidebarProvider({
       <TooltipProvider delayDuration={0}>
         <div
           data-slot="sidebar-wrapper"
+          data-resizing={resizing || undefined}
           style={
             {
-              "--sidebar-width": SIDEBAR_WIDTH,
+              "--sidebar-width": `${width}px`,
               "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
               ...style,
             } as React.CSSProperties
@@ -161,7 +183,13 @@ function Sidebar({
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
 }) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const { isMobile, open, state, openMobile, setOpenMobile, peeking, setPeeking } =
+    useSidebar()
+  const peekProps = useSidebarPeek({
+    canPeek: collapsible === "icon" && !open,
+    peeking,
+    setPeeking,
+  })
 
   if (collapsible === "none") {
     return (
@@ -206,7 +234,7 @@ function Sidebar({
   return (
     <div
       className="group peer text-sidebar-foreground hidden md:block"
-      data-state={state}
+      data-state={open ? "expanded" : "collapsed"}
       data-collapsible={state === "collapsed" ? collapsible : ""}
       data-variant={variant}
       data-side={side}
@@ -214,18 +242,27 @@ function Sidebar({
     >
       {/* This is what handles the sidebar gap on desktop */}
       <div
+        // Peeking covers the page, so the gap and the page header, which looks
+        // for this attribute, stay as they are when collapsed.
+        data-collapsible={peeking ? collapsible : undefined}
         className={cn(
-          "relative h-svh w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear",
+          "relative h-svh w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear group-data-resizing/sidebar-wrapper:transition-none",
           "group-data-[collapsible=offcanvas]:w-0",
           "group-data-[side=right]:rotate-180",
           variant === "floating" || variant === "inset"
             ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]"
-            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)"
+            : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)",
+          peeking &&
+            (variant === "sidebar"
+              ? "w-(--sidebar-width-icon)"
+              : "w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]")
         )}
       />
       <div
+        data-slot="sidebar-panel"
+        {...peekProps}
         className={cn(
-          "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex",
+          "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear group-data-resizing/sidebar-wrapper:transition-none md:flex",
           side === "left"
             ? "left-0 group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)]"
             : "right-0 group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)]",
@@ -233,6 +270,7 @@ function Sidebar({
           variant === "floating" || variant === "inset"
             ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
             : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l",
+          peeking && "bg-sidebar border-sidebar-border z-40 border-r shadow-xl",
           className
         )}
         {...props}
@@ -253,7 +291,7 @@ function SidebarTrigger({
   onClick,
   ...props
 }: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar()
+  const { peeking, toggleSidebar } = useSidebar()
 
   return (
     <Button
@@ -268,9 +306,38 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      <PanelLeftIcon />
+      {peeking ? <PanelLeftOpenIcon /> : <PanelLeftIcon />}
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
+  )
+}
+
+/** The open sidebar's right edge: drag it, or double-click for the default. */
+function SidebarResizeHandle({ className, ...props }: React.ComponentProps<"div">) {
+  const { isMobile, state, width, setWidth, setResizing } = useSidebar()
+  const resizeProps = useSidebarResize({ width, setWidth, setResizing })
+
+  if (isMobile || state === "collapsed") {
+    return null
+  }
+
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize Sidebar"
+      aria-valuenow={width}
+      aria-valuemin={SIDEBAR_MIN_WIDTH}
+      aria-valuemax={SIDEBAR_MAX_WIDTH}
+      tabIndex={0}
+      data-slot="sidebar-resize-handle"
+      className={cn(
+        "after:bg-ring absolute inset-y-0 right-0 z-20 w-2 cursor-col-resize touch-none outline-none select-none after:absolute after:inset-y-2 after:right-0.5 after:w-0.5 after:rounded-full after:opacity-0 after:transition-opacity hover:after:opacity-60 focus-visible:after:opacity-100 group-data-resizing/sidebar-wrapper:after:opacity-100",
+        className
+      )}
+      {...resizeProps}
+      {...props}
+    />
   )
 }
 
@@ -715,6 +782,7 @@ export {
   SidebarMenuSubItem,
   SidebarProvider,
   SidebarRail,
+  SidebarResizeHandle,
   SidebarSeparator,
   SidebarTrigger,
   useSidebar,

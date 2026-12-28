@@ -4,7 +4,6 @@ import { NotificationBell } from '@/components/notifications/notification-bell';
 import { HeaderAddTransactionButton } from '@/components/transactions/header-add-transaction-button';
 import { ImportTransactionsButton } from '@/components/transactions/import-transactions-button';
 import { Separator } from '@/components/ui/separator';
-import { SidebarTrigger } from '@/components/ui/sidebar';
 import { type BreadcrumbItem as BreadcrumbItemType } from '@/types';
 import { type ReactNode } from 'react';
 import AppLogo from './app-logo';
@@ -28,7 +27,6 @@ export function AppSidebarHeader({
                     {mobileLeading ?? <AppLogo mobile />}
                 </div>
                 <div className="hidden items-center gap-2 md:flex">
-                    <SidebarTrigger className="-ml-1" />
                     <Breadcrumbs breadcrumbs={breadcrumbs} />
                 </div>
                 <div className="flex items-center gap-2">
